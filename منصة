@@ -1,0 +1,1784 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة كراسة التدريبات والواجبات المنزلية (التفاعلية) | مدرسة الوجبة الابتدائية للبنين</title>
+    <!-- تحميل مكتبة Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- تحميل خط Cairo و Amiri للغة العربية -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <!-- أيقونات FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- مكتبة Chart.js للرسوم البيانية التفاعلية -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- مكتبة Confetti للاحتفال -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                        serif: ['Amiri', 'serif'],
+                    },
+                    colors: {
+                        qatar: {
+                            maroon: '#8A1538',
+                            dark: '#5E0B24',
+                            light: '#FDF2F5',
+                            gold: '#C59B27',
+                            sand: '#F7F3E9'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #F8FAFC;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 700;
+            overflow-x: hidden;
+        }
+        .qatar-pattern {
+            background-color: #8A1538;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1.5px, transparent 1.5px);
+            background-size: 18px 18px;
+        }
+        .card-shadow {
+            box-shadow: 0 12px 30px -5px rgba(138, 21, 56, 0.1), 0 8px 12px -6px rgba(0, 0, 0, 0.05);
+        }
+        .option-btn {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+        }
+
+        /* تنسيق الشهادة بالوضع الأفقي (Landscape) في العرض والطباعة */
+        .certificate-landscape-box {
+            aspect-ratio: 1.414 / 1;
+            width: 100%;
+            max-width: 960px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        @page {
+            size: A4 landscape;
+            margin: 0;
+        }
+
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #certificate-printable, #certificate-printable * {
+                visibility: visible;
+            }
+            #certificate-printable {
+                position: fixed;
+                inset: 0;
+                width: 100vw;
+                height: 100vh;
+                max-width: none;
+                margin: 0;
+                padding: 28px 40px;
+                border-radius: 0 !important;
+                box-shadow: none !important;
+                border: 12px double #8A1538 !important;
+                background-color: #FDFBF7 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-900 min-h-screen flex flex-col">
+
+    <!-- ========================================== -->
+    <!-- الشريط العلوي الرسمي المنسق بخط كبير وعريض -->
+    <!-- ========================================== -->
+    <header class="qatar-pattern text-white shadow-xl border-b-4 border-qatar-gold">
+        <div class="max-w-7xl mx-auto px-4 py-6 sm:py-8">
+            <div class="flex flex-col lg:flex-row items-center justify-between gap-6 text-center lg:text-right">
+                
+                <!-- الجانب الأيمن: اسم المنصة والمراجعة -->
+                <div class="space-y-2 flex-1">
+                    <div class="inline-flex items-center gap-2 bg-qatar-gold text-white px-4 py-1 rounded-full text-sm sm:text-base font-black shadow">
+                        <i class="fas fa-star"></i>
+                        <span>مراجعة عامة لاختبار نهاية الفصل الدراسي الأول 2026/2027م</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-4xl lg:text-[40px] font-black leading-tight tracking-tight drop-shadow-sm">
+                        منصة كراسة التدريبات والواجبات المنزلية (التفاعلية)
+                    </h1>
+                </div>
+
+                <!-- الجانب الأيسر: بيانات المدرسة والقسم والإعداد -->
+                <div class="bg-qatar-dark/70 backdrop-blur-md border-2 border-white/20 rounded-2xl p-4 sm:p-5 text-center lg:text-right shrink-0 shadow-lg space-y-1.5">
+                    <div class="text-lg sm:text-xl font-black text-white flex items-center justify-center lg:justify-start gap-2">
+                        <i class="fas fa-school text-qatar-gold"></i>
+                        <span>مدرسة الوجبة الابتدائية للبنين</span>
+                    </div>
+                    <div class="text-base sm:text-lg font-extrabold text-pink-100 flex items-center justify-center lg:justify-start gap-2">
+                        <i class="fas fa-globe-asia text-qatar-gold"></i>
+                        <span>قسم الدراسات الاجتماعية</span>
+                    </div>
+                    <div class="pt-1.5 mt-1.5 border-t border-white/20">
+                        <div class="text-base sm:text-lg font-black text-amber-300">
+                            إعداد الأستاذ/ سعيد معني بدوي
+                        </div>
+                        <div class="text-sm sm:text-base font-extrabold text-white/95">
+                            منسق الدراسات الاجتماعية
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-8">
+
+        <!-- ========================================== -->
+        <!-- شاشة اختيار الصف وتسجيل دخول الطالب         -->
+        <!-- ========================================== -->
+        <div id="student-login-card" class="max-w-2xl mx-auto bg-white rounded-3xl p-6 sm:p-10 card-shadow border-2 border-slate-100 text-center space-y-7 my-4">
+            <div class="w-24 h-24 bg-qatar-light text-qatar-maroon rounded-3xl mx-auto flex items-center justify-center text-5xl shadow-inner border-2 border-qatar-maroon/10">
+                <i class="fas fa-user-graduate"></i>
+            </div>
+            <div class="space-y-2">
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-900">أهلاً بك يا بطل الوجبة!</h2>
+                <p class="text-slate-600 text-base sm:text-lg font-bold">اختر صفك الدراسي وأدخل بياناتك لبدء التدريب والحصول على شهادة التفوق</p>
+            </div>
+
+            <form id="student-login-form" class="space-y-6 text-right">
+                
+                <!-- اختيار المرحلة الدراسية (خامس أم سادس) -->
+                <div>
+                    <label class="block text-base sm:text-lg font-black text-slate-800 mb-3">1. اختر الصف الدراسي: <span class="text-red-600">*</span></label>
+                    <div class="grid grid-cols-2 gap-4">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="grade-choice" value="5" checked onchange="handleGradeChange('5')" class="peer sr-only">
+                            <div class="p-4 sm:p-5 rounded-2xl border-2 border-slate-200 bg-slate-50 peer-checked:border-qatar-maroon peer-checked:bg-qatar-light peer-checked:text-qatar-maroon text-center transition shadow-sm hover:border-qatar-maroon/50">
+                                <i class="fas fa-book-reader text-2xl sm:text-3xl mb-2 block"></i>
+                                <span class="text-lg sm:text-xl font-black block">الصف الخامس</span>
+                                <span class="text-xs sm:text-sm font-bold text-slate-500">11 ورقة عمل شاملة</span>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="grade-choice" value="6" onchange="handleGradeChange('6')" class="peer sr-only">
+                            <div class="p-4 sm:p-5 rounded-2xl border-2 border-slate-200 bg-slate-50 peer-checked:border-qatar-maroon peer-checked:bg-qatar-light peer-checked:text-qatar-maroon text-center transition shadow-sm hover:border-qatar-maroon/50">
+                                <i class="fas fa-graduation-cap text-2xl sm:text-3xl mb-2 block"></i>
+                                <span class="text-lg sm:text-xl font-black block">الصف السادس</span>
+                                <span class="text-xs sm:text-sm font-bold text-slate-500">11 ورقة عمل شاملة</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- إدخال الاسم الثلاثي -->
+                <div>
+                    <label class="block text-base sm:text-lg font-black text-slate-800 mb-2">2. اسم الطالب الثلاثي: <span class="text-red-600">*</span></label>
+                    <input type="text" id="input-student-name" required placeholder="اكتب اسمك الثلاثي هنا..." class="w-full px-5 py-4 text-base sm:text-lg font-extrabold rounded-2xl border-2 border-slate-200 focus:border-qatar-maroon focus:ring-4 focus:ring-qatar-maroon/15 outline-none transition">
+                </div>
+
+                <!-- اختيار الشعبة -->
+                <div>
+                    <label class="block text-base sm:text-lg font-black text-slate-800 mb-2">3. الشعبة الدراسية: <span class="text-red-600">*</span></label>
+                    <select id="input-student-class" class="w-full px-5 py-4 text-base sm:text-lg font-extrabold rounded-2xl border-2 border-slate-200 focus:border-qatar-maroon outline-none bg-white">
+                        <!-- يتم تعبئة الشعب ديناميكياً حسب اختيار خامس أو سادس -->
+                    </select>
+                </div>
+
+                <button type="submit" class="w-full bg-qatar-maroon hover:bg-qatar-dark text-white font-black py-4 sm:py-5 rounded-2xl shadow-xl shadow-qatar-maroon/30 transition transform hover:-translate-y-0.5 flex items-center justify-center gap-3 text-xl">
+                    <span>ابدأ المراجعة واجمع النقاط</span>
+                    <i class="fas fa-arrow-left text-2xl"></i>
+                </button>
+            </form>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- لوحة الطالب التفاعلية (STUDENT DASHBOARD)  -->
+        <!-- ========================================== -->
+        <div id="student-dashboard" class="hidden space-y-6">
+            
+            <!-- بطاقة معلومات الطالب والنقاط -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 card-shadow border-2 border-slate-100 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-qatar-maroon to-qatar-dark text-white flex items-center justify-center text-3xl font-black shadow">
+                        <i class="fas fa-user-astronaut"></i>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h2 id="display-student-name" class="text-xl sm:text-2xl font-black text-slate-900">اسم الطالب</h2>
+                            <span id="display-student-class" class="text-sm sm:text-base bg-qatar-light text-qatar-maroon px-3 py-1 rounded-xl font-black border border-qatar-maroon/20">خامس / 1</span>
+                        </div>
+                        <p id="display-student-rank" class="text-base text-amber-600 font-black mt-1"><i class="fas fa-medal"></i> المستوى: مستكشف مبتدئ</p>
+                    </div>
+                </div>
+
+                <!-- عداد النقاط والإنجاز وزر تغيير الصف والشهادة -->
+                <div class="flex flex-wrap items-center gap-3 sm:gap-4">
+                    <div class="bg-amber-50 border-2 border-amber-200 px-4 py-2.5 rounded-2xl text-center">
+                        <span class="text-xs sm:text-sm text-amber-800 font-extrabold block">مجموع النقاط</span>
+                        <span id="student-points" class="text-2xl sm:text-3xl font-black text-amber-600">0</span>
+                        <span class="text-xs sm:text-sm text-amber-700 font-extrabold">نقطة</span>
+                    </div>
+                    <div class="bg-emerald-50 border-2 border-emerald-200 px-4 py-2.5 rounded-2xl text-center">
+                        <span class="text-xs sm:text-sm text-emerald-800 font-extrabold block">نسبة الإنجاز</span>
+                        <span id="student-progress-text" class="text-2xl sm:text-3xl font-black text-emerald-600">0%</span>
+                    </div>
+                    <button onclick="openCertificateModal()" class="bg-gradient-to-r from-amber-500 to-yellow-600 hover:from-amber-600 hover:to-yellow-700 text-white font-black px-5 py-3.5 rounded-2xl shadow-lg transition flex items-center gap-2 text-base sm:text-lg">
+                        <i class="fas fa-certificate text-xl"></i>
+                        <span>عرض الشهادة</span>
+                    </button>
+                    <button onclick="resetToLogin()" class="bg-slate-800 hover:bg-slate-900 text-white font-black px-5 py-3.5 rounded-2xl shadow-md transition flex items-center gap-2 text-sm sm:text-base" title="الرجوع للواجهة الرئيسية">
+                        <i class="fas fa-arrow-right text-lg"></i>
+                        <span>الرجوع للرئيسية</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- شريط تنبيه مخصص (بدون استخدام alert) -->
+            <div id="custom-toast-alert" class="hidden bg-amber-50 border-2 border-amber-400 text-amber-950 rounded-2xl p-4 sm:p-5 shadow-lg flex items-center justify-between gap-4 transition-all">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-amber-500 text-white flex items-center justify-center text-xl shrink-0">
+                        <i class="fas fa-lock"></i>
+                    </div>
+                    <p id="custom-toast-message" class="font-black text-base sm:text-lg"></p>
+                </div>
+                <button onclick="hideCustomAlert()" class="text-amber-800 hover:text-amber-950 font-black px-3 py-1.5 rounded-xl bg-amber-200/70">حسناً</button>
+            </div>
+
+            <!-- شريط اختيار أوراق العمل -->
+            <div class="bg-white rounded-3xl p-5 card-shadow border-2 border-slate-100">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-lg sm:text-xl font-black text-slate-900 flex items-center gap-2">
+                        <i class="fas fa-book-open text-qatar-maroon"></i>
+                        <span id="workbook-grade-header">أوراق عمل الصف الخامس:</span>
+                    </h3>
+                    <span class="text-sm font-extrabold text-slate-500">11 ورقة عمل شاملة (تُفتح بالتسلسل)</span>
+                </div>
+                <div id="lessons-tabs" class="flex overflow-x-auto pb-2 gap-3 scrollbar-thin">
+                    <!-- يتم توليد أزرار الدروس هنا عبر JS -->
+                </div>
+            </div>
+
+            <!-- منطقة عرض الدرس المختار وقسميه -->
+            <div id="lesson-content-area" class="space-y-6">
+                <!-- عنوان الدرس وتفاصيله -->
+                <div class="bg-gradient-to-l from-qatar-maroon to-qatar-dark text-white rounded-3xl p-6 shadow-lg flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <button onclick="goBackNavigation()" class="w-12 h-12 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/30 text-white flex items-center justify-center transition shrink-0" title="رجوع للخلف">
+                            <i class="fas fa-arrow-right text-xl"></i>
+                        </button>
+                        <div>
+                            <span id="current-unit-badge" class="text-sm bg-white/20 px-4 py-1 rounded-full font-extrabold">الوحدة</span>
+                            <h2 id="current-lesson-title" class="text-2xl sm:text-3xl font-black mt-2">عنوان الدرس</h2>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <div class="bg-white/15 backdrop-blur-sm px-5 py-3 rounded-2xl border border-white/25 text-base font-extrabold">
+                            <i class="fas fa-star text-yellow-300 ml-1"></i>
+                            <span>الموضوعي: 10 نقاط | المقالي: 15 نقطة</span>
+                        </div>
+                        <button onclick="prevLessonNavigation()" id="btn-prev-lesson" class="bg-white/20 hover:bg-white/30 border border-white/30 text-white px-5 py-3 rounded-2xl font-black text-base shadow transition flex items-center gap-2">
+                            <i class="fas fa-arrow-right"></i>
+                            <span>الورقة السابقة</span>
+                        </button>
+                        <button onclick="nextLessonNavigation()" id="btn-next-lesson" class="bg-qatar-gold hover:bg-amber-600 text-white px-5 py-3 rounded-2xl font-black text-base shadow transition flex items-center gap-2">
+                            <span>الورقة التالية</span>
+                            <i class="fas fa-arrow-left"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- التبويبات الفرعية: القسم الأول (موضوعي) والقسم الثاني (مقالي) -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <button onclick="switchSectionTab('objective')" id="tab-objective" class="p-5 rounded-2xl border-2 border-qatar-maroon bg-qatar-light/70 text-qatar-maroon font-black flex items-center justify-between transition shadow-sm">
+                        <div class="flex items-center gap-3">
+                            <span class="w-11 h-11 rounded-xl bg-qatar-maroon text-white flex items-center justify-center text-xl font-black">1</span>
+                            <div class="text-right">
+                                <div class="text-lg sm:text-xl">أولاً: الأسئلة الموضوعية</div>
+                                <div class="text-xs sm:text-sm font-bold text-slate-600">اختر الإجابة الصحيحة (تصحيح فوري)</div>
+                            </div>
+                        </div>
+                        <span id="obj-counter" class="text-sm sm:text-base bg-white px-3 py-1.5 rounded-xl border border-qatar-maroon/20 font-black">0 / 4</span>
+                    </button>
+
+                    <button onclick="switchSectionTab('essay')" id="tab-essay" class="p-5 rounded-2xl border-2 border-slate-200 bg-white text-slate-800 hover:border-qatar-maroon/50 font-black flex items-center justify-between transition">
+                        <div class="flex items-center gap-3">
+                            <span class="w-11 h-11 rounded-xl bg-amber-500 text-white flex items-center justify-center text-xl font-black">2</span>
+                            <div class="text-right">
+                                <div class="text-lg sm:text-xl">ثانياً: الأسئلة المقالية الذكية</div>
+                                <div class="text-xs sm:text-sm font-bold text-slate-500">اختر الإجابة لتثبيت النص المقالي الكامل</div>
+                            </div>
+                        </div>
+                        <span id="essay-counter" class="text-sm sm:text-base bg-slate-100 px-3 py-1.5 rounded-xl font-black">0 / 2</span>
+                    </button>
+                </div>
+
+                <!-- حاوية الأسئلة الموضوعية -->
+                <div id="objective-questions-container" class="space-y-5"></div>
+
+                <!-- حاوية الأسئلة المقالية -->
+                <div id="essay-questions-container" class="hidden space-y-6"></div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- تذييل الصفحة الرسمي -->
+    <footer class="bg-white border-t-2 border-slate-200 mt-12 py-6 text-center text-slate-700 no-print">
+        <div class="max-w-7xl mx-auto px-4 space-y-2">
+            <p class="text-base sm:text-lg font-black text-qatar-maroon">الرؤية: متعلم ريادي لتنمية مستدامة.</p>
+            <p class="text-base sm:text-lg font-black text-slate-800">الرسالة: نرسي بيئة تعليمية شاملة ومبتكرة تعزز القيم والأخلاق وتؤهل المتعلم بمهارات عالية؛ لإعداد جيل واعٍ قادرٍ على بناء مجتمع متقدم واقتصاد مزدهر.</p>
+            <p class="text-sm sm:text-base font-extrabold text-slate-600 pt-1">
+                مدرسة الوجبة الابتدائية للبنين - قسم الدراسات الاجتماعية | إعداد الأستاذ/ <span class="text-qatar-maroon">سعيد معني بدوي</span> (منسق الدراسات الاجتماعية)
+            </p>
+        </div>
+    </footer>
+
+    <!-- ========================================== -->
+    <!-- نافذة الشهادة التقديرية الأفقية (LANDSCAPE) -->
+    <!-- ========================================== -->
+    <div id="certificate-modal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-5xl w-full p-4 sm:p-6 shadow-2xl space-y-4 my-auto">
+            <div class="flex items-center justify-between border-b pb-3 no-print">
+                <h3 class="font-black text-xl text-slate-900 flex items-center gap-2">
+                    <i class="fas fa-award text-amber-500 text-2xl"></i>
+                    <span>معاينة شهادة التفوق (وضع أفقي جاهز للطباعة)</span>
+                </h3>
+                <button onclick="closeCertificateModal()" class="w-10 h-10 rounded-full bg-slate-100 hover:bg-red-100 text-slate-700 hover:text-red-600 flex items-center justify-center transition text-lg">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <!-- تصميم الشهادة الأفقية (Landscape) -->
+            <div id="certificate-printable" class="certificate-landscape-box border-[10px] border-double border-qatar-maroon bg-[#FDFBF7] p-6 sm:p-10 rounded-2xl text-center relative overflow-hidden shadow-inner">
+                <!-- إطارات وزخارف ذهبية في الزوايا الأربع -->
+                <div class="absolute top-3 right-3 w-20 h-20 border-t-4 border-r-4 border-qatar-gold rounded-tr-xl pointer-events-none"></div>
+                <div class="absolute top-3 left-3 w-20 h-20 border-t-4 border-l-4 border-qatar-gold rounded-tl-xl pointer-events-none"></div>
+                <div class="absolute bottom-3 right-3 w-20 h-20 border-b-4 border-r-4 border-qatar-gold rounded-br-xl pointer-events-none"></div>
+                <div class="absolute bottom-3 left-3 w-20 h-20 border-b-4 border-l-4 border-qatar-gold rounded-bl-xl pointer-events-none"></div>
+
+                <!-- ترويسة الشهادة -->
+                <div class="flex items-center justify-between border-b-2 border-qatar-maroon/20 pb-3 px-4">
+                    <div class="text-right space-y-0.5">
+                        <p class="text-sm sm:text-base font-black text-slate-700">دولة قطر</p>
+                        <p class="text-sm sm:text-base font-black text-qatar-maroon">وزارة التربية والتعليم والتعليم العالي</p>
+                    </div>
+                    <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-qatar-maroon text-white flex items-center justify-center text-2xl sm:text-3xl shadow-md border-2 border-qatar-gold">
+                        <i class="fas fa-award"></i>
+                    </div>
+                    <div class="text-left space-y-0.5">
+                        <p class="text-sm sm:text-base font-black text-qatar-maroon">مدرسة الوجبة الابتدائية للبنين</p>
+                        <p class="text-sm sm:text-base font-extrabold text-qatar-gold">قسم الدراسات الاجتماعية</p>
+                    </div>
+                </div>
+
+                <!-- جسم الشهادة -->
+                <div class="my-auto py-3 space-y-3">
+                    <div>
+                        <span class="inline-block bg-qatar-maroon text-white px-8 py-2 rounded-full text-2xl sm:text-4xl font-serif tracking-wide shadow-md border-2 border-qatar-gold">
+                            شهادة شكر وتفوق
+                        </span>
+                    </div>
+
+                    <p class="text-slate-800 text-base sm:text-xl font-extrabold pt-2">
+                        يسر قسم الدراسات الاجتماعية بمدرسة الوجبة الابتدائية للبنين أن يمنح هذه الشهادة للطالب المتميز:
+                    </p>
+
+                    <h2 id="cert-student-name" class="text-3xl sm:text-5xl font-black text-qatar-dark py-2 underline decoration-qatar-gold decoration-wavy underline-offset-8">
+                        اسم الطالب هنا
+                    </h2>
+
+                    <p class="text-slate-800 text-base sm:text-xl max-w-3xl mx-auto leading-relaxed font-extrabold">
+                        المقيد بالصف <strong id="cert-student-class" class="text-qatar-maroon text-xl sm:text-2xl">الخامس</strong>، وذلك تقديراً لتفوقه واجتيازه تدريبات كراسة الواجبات التفاعلية بنجاح وحصوله على مجموع <strong id="cert-student-points" class="text-amber-600 text-2xl sm:text-3xl">0</strong> نقطة.
+                    </p>
+                </div>
+
+                <!-- توقيع الشهادة -->
+                <div class="pt-3 border-t-2 border-qatar-maroon/20 grid grid-cols-3 gap-4 items-center text-sm sm:text-lg px-4">
+                    <div class="text-right">
+                        <p class="font-extrabold text-slate-500 text-xs sm:text-sm">إعداد منسق المادة</p>
+                        <p class="font-black text-slate-900">أ. سعيد معني بدوي</p>
+                    </div>
+                    <div class="text-center">
+                        <span class="inline-block px-4 py-1 rounded-full bg-qatar-light text-qatar-maroon border border-qatar-maroon/30 font-black text-xs sm:text-sm">
+                            العام الدراسي 2026 / 2027م
+                        </span>
+                    </div>
+                    <div class="text-left">
+                        <p class="font-extrabold text-slate-500 text-xs sm:text-sm">تاريخ الإصدار</p>
+                        <p id="cert-date" class="font-black text-slate-900">2026م</p>
+                    </div>
+                </div>
+
+                <!-- الرؤية والرسالة في الشهادة (عرض وطباعة) -->
+                <div class="pt-2 mt-1 border-t border-qatar-gold/40 text-center space-y-0.5 px-2">
+                    <p class="text-xs sm:text-sm font-black text-qatar-maroon leading-snug">
+                        الرؤية: متعلم ريادي لتنمية مستدامة.
+                    </p>
+                    <p class="text-xs sm:text-sm font-black text-slate-800 leading-snug">
+                        الرسالة: نرسي بيئة تعليمية شاملة ومبتكرة تعزز القيم والأخلاق وتؤهل المتعلم بمهارات عالية؛ لإعداد جيل واعٍ قادرٍ على بناء مجتمع متقدم واقتصاد مزدهر.
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-end gap-3 pt-2 no-print">
+                <button onclick="closeCertificateModal()" class="px-6 py-3 rounded-2xl border-2 border-slate-200 font-extrabold text-slate-700 hover:bg-slate-50 text-base">إغلاق</button>
+                <button onclick="window.print()" class="bg-qatar-maroon hover:bg-qatar-dark text-white px-7 py-3 rounded-2xl font-black shadow-lg flex items-center gap-2 text-base sm:text-lg">
+                    <i class="fas fa-print"></i>
+                    <span>طباعة الشهادة أفقياً / حفظ PDF</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- البرمجة وبيانات ملزمتي الخامس والسادس      -->
+    <!-- ========================================== -->
+    <script>
+        // 1. بيانات ملزمة الصف الخامس (11 ورقة عمل كاملة)
+        const grade5Data = [
+            {
+                id: 1,
+                unit: "الوحدة الثالثة: المجتمع القطري",
+                title: "ورقة عمل (1): العمل التطوعي ج1",
+                objective: [
+                    { q: "«الجهد الذي يبذله الإنسان تجاه المجتمع بدون مقابل مادي» يُقصد به:", options: ["التسامح", "الكرامة", "المواطنة", "العمل التطوعي"], correct: 3 },
+                    { q: "يُعد من أهمية العمل التطوعي تقوية الروابط:", options: ["الثقافية", "السياسية", "الاجتماعية", "الاقتصادية"], correct: 2 },
+                    { q: "يُعد من أهمية العمل التطوعي تشجيع الفرد على:", options: ["النجاح", "الإبداع", "التعلم المستمر", "البذل والعطاء"], correct: 3 },
+                    { q: "يُعد من أهمية العمل التطوعي استغلال:", options: ["الفرص", "أوقات الفراغ", "الموارد المتاحة", "المواهب الفردية"], correct: 1 }
+                ],
+                essay: [
+                    {
+                        q: "وضح أهمية العمل التطوعي في المجتمع.",
+                        options: [
+                            "أ. تشجيع الفرد على البذل والعطاء  |  ب. تقوية الروابط الاجتماعية  |  ج. استغلال أوقات الفراغ.",
+                            "أ. زيادة الدخل المادي للفرد  |  ب. السفر خارج البلاد  |  ج. الحصول على وظيفة حكومية.",
+                            "أ. التنافس التجاري  |  ب. بناء المصانع الكبرى  |  ج. استخراج النفط والغاز."
+                        ],
+                        correct: 0,
+                        modelAnswer: ["تشجيع الفرد على البذل والعطاء.", "تقوية الروابط الاجتماعية.", "استغلال أوقات الفراغ."]
+                    }
+                ]
+            },
+            {
+                id: 2,
+                unit: "الوحدة الثالثة: المجتمع القطري",
+                title: "ورقة عمل (2): العمل التطوعي ج2",
+                objective: [
+                    { q: "«عمل أو أسلوب اجتماعي يمارسه الفرد من تلقاء نفسه وبرغبة صادقة منه» يُقصد به:", options: ["العمل التطوعي الفردي", "العمل التطوعي الجماعي", "العمل التطوعي الثلاثي", "العمل التطوعي الثنائي"], correct: 0 },
+                    { q: "أي مما يلي يُعد من أهدافها المساهمة في توفير الإسعافات العاجلة لضحايا الحوادث والكوارث داخل وخارج قطر؟", options: ["مركز أصدقاء البيئة", "مركز قطر للعمل التطوعي", "مؤسسة إحسان لرعاية المسنين", "جمعية الهلال الأحمر القطري"], correct: 3 },
+                    { q: "يُعد من أشكال العمل التطوعي الفردي:", options: ["حماية التراث", "حملات النظافة", "زيارة المرضى", "الانضمام للمؤسسات التطوعية"], correct: 2 },
+                    { q: "يُعد من أهدافه حث الشباب على المشاركة في الحفاظ على البيئة كواجب وطني:", options: ["مركز أصدقاء البيئة", "مركز قطر للعمل التطوعي", "مؤسسة إحسان لرعاية المسنين", "جمعية الهلال الأحمر القطري"], correct: 0 }
+                ],
+                essay: [
+                    {
+                        q: "اذكر أشكال العمل التطوعي.",
+                        options: [
+                            "أ. العمل التطوعي الفردي   |   ب. العمل التطوعي الجماعي.",
+                            "أ. العمل الزراعي   |   ب. العمل الصناعي.",
+                            "أ. التطوع الداخلي   |   ب. التطوع التجاري."
+                        ],
+                        correct: 0,
+                        modelAnswer: ["العمل التطوعي الفردي.", "العمل التطوعي الجماعي."]
+                    },
+                    {
+                        q: "عدد أهم المؤسسات التطوعية في دولة قطر.",
+                        options: [
+                            "أ. مركز قطر للعمل التطوعي  |  ب. مركز أصدقاء البيئة  |  ج. جمعية الهلال الأحمر القطري.",
+                            "أ. منظمة الأوبك  |  ب. جامعة الدول العربية  |  ج. مجلس التعاون الخليجي.",
+                            "أ. وزارة التجارة  |  ب. هيئة الأشغال العامة  |  ج. المؤسسة العامة للكهرباء."
+                        ],
+                        correct: 0,
+                        modelAnswer: ["مركز قطر للعمل التطوعي.", "مركز أصدقاء البيئة.", "جمعية الهلال الأحمر القطري."]
+                    }
+                ]
+            },
+            {
+                id: 3,
+                unit: "الوحدة الرابعة: السكان في شبه الجزيرة العربية",
+                title: "ورقة عمل (3): النمو السكاني وتركيبه ج1",
+                chartType: "g5_barPopulation",
+                objective: [
+                    { q: "«مقدار الزيادة الطبيعية وغير الطبيعية التي تطرأ على عدد السكان في فترة زمنية معينة» يُقصد به:", options: ["الهجرة الداخلية", "الزيادة الطبيعية", "النمو السكاني", "التوزيع السكاني"], correct: 2 },
+                    { q: "أكثر دول شبه الجزيرة العربية سكاناً لعام 2019م:", options: ["قطر", "اليمن", "الكويت", "السعودية"], correct: 3 },
+                    { q: "أقل دول شبه الجزيرة العربية سكاناً لعام 2019م:", options: ["قطر", "اليمن", "البحرين", "السعودية"], correct: 2 },
+                    { q: "«الفرق بين عدد المواليد وعدد الوفيات» يُقصد به:", options: ["الهجرة الداخلية", "الزيادة الطبيعية", "النمو السكاني", "التوزيع السكاني"], correct: 1 }
+                ],
+                essay: [
+                    {
+                        q: "ما أسباب زيادة عدد السكان في دول شبه الجزيرة العربية؟",
+                        options: [
+                            "أ. ظهور النفط والغاز  |  ب. النهضة الاقتصادية الكبرى  |  ج. استقدام العمالة الوافدة.",
+                            "أ. قلة الأمطار  |  ب. انتشار الصحاري  |  ج. هجرة السكان للخارج.",
+                            "أ. الاعتماد على الرعي فقط  |  ب. انخفاض مستوى المعيشة  |  ج. الحروب القديمة."
+                        ],
+                        correct: 0,
+                        modelAnswer: ["ظهور النفط والغاز.", "النهضة الاقتصادية الكبرى.", "العمالة الوافدة."]
+                    },
+                    {
+                        q: "تأمل الشكل البياني (تطور عدد سكان شبه الجزيرة العربية)، ثم اختر الإجابة النموذجية الكاملة:",
+                        options: [
+                            "أ. عدد السكان عام 1980م: 22 مليون نسمة  |  ب. عام 2019م: 86.8 مليون نسمة  |  ج. السكان في: زيادة مستمرة.",
+                            "أ. عدد السكان عام 1980م: 80 مليون نسمة  |  ب. عام 2019م: 22 مليون نسمة  |  ج. السكان في: نقصان.",
+                            "أ. عدد السكان عام 1980م: 35 مليون نسمة  |  ب. عام 2019م: 46.9 مليون نسمة  |  ج. السكان في: ثبات."
+                        ],
+                        correct: 0,
+                        modelAnswer: ["عدد سكان شبه الجزيرة العربية عام 1980م: 22 مليون نسمة.", "عدد سكان شبه الجزيرة العربية عام 2019م: 86.8 مليون نسمة.", "من خلال الشكل البياني: عدد السكان في زيادة."]
+                    }
+                ]
+            },
+            {
+                id: 4,
+                unit: "الوحدة الرابعة: السكان في شبه الجزيرة العربية",
+                title: "ورقة عمل (4): النمو السكاني وتركيبه ج2",
+                chartType: "g5_pieAge",
+                objective: [
+                    { q: "أكثر دول شبه الجزيرة العربية في معدل المواليد والوفيات:", options: ["اليمن", "الإمارات", "البحرين", "السعودية"], correct: 0 },
+                    { q: "تشهد معظم دول شبه الجزيرة العربية انخفاضاً في معدلات الوفيات بسبب التقدم:", options: ["الفني", "الطبي", "الزراعي", "الصناعي"], correct: 1 },
+                    { q: "«انتقال السكان من منطقة لأخرى داخل الدولة أو من دولة لأخرى» يُقصد بها:", options: ["الهجرة", "الزيادة الطبيعية", "النمو السكاني", "التوزيع السكاني"], correct: 0 },
+                    { q: "«تصنيف السكان حسب فئات العمر» يُقصد به التركيب:", options: ["النوعي", "العمري", "الاقتصادي", "الجيولوجي"], correct: 1 }
+                ],
+                essay: [
+                    {
+                        q: "ما أنواع التركيب السكاني؟",
+                        options: [
+                            "أ. التركيب النوعي   |   ب. التركيب العمري.",
+                            "أ. التركيب الجيولوجي   |   ب. التركيب المناخي.",
+                            "أ. الزيادة الطبيعية   |   ب. الهجرة الخارجية."
+                        ],
+                        correct: 0,
+                        modelAnswer: ["التركيب النوعي (ذكور وإناث).", "التركيب العمري (صغار السن، الشباب، كبار السن)."]
+                    },
+                    {
+                        q: "تأمل الشكل البياني (التركيب العمري في شبه الجزيرة العربية)، ثم اختر الإجابة النموذجية:",
+                        options: [
+                            "أ. الفئة الأكثر: الشباب (75.1%)  |  ب. الفئة الأقل: كبار السن (2.2%)  |  ج. الفئة التي تبلغ 22.7%: صغار السن.",
+                            "أ. الفئة الأكثر: كبار السن  |  ب. الفئة الأقل: الشباب  |  ج. الفئة التي تبلغ 22.7%: كبار السن.",
+                            "أ. الفئة الأكثر: صغار السن  |  ب. الفئة الأقل: الشباب  |  ج. الفئة التي تبلغ 22.7%: الشباب."
+                        ],
+                        correct: 0,
+                        modelAnswer: ["الفئة العمرية الأكثر في شبه الجزيرة العربية: الشباب (من 15 - 65 سنة).", "الفئة العمرية الأقل في شبه الجزيرة العربية: كبار السن (أكبر من 65 سنة).", "الفئة العمرية التي تبلغ نسبتها 22.7%: صغار السن (أقل من 15 سنة)."]
+                    }
+                ]
+            },
+            {
+                id: 5,
+                unit: "الوحدة الرابعة: السكان في شبه الجزيرة العربية",
+                title: "ورقة عمل (5): النمو السكاني وتركيبه ج3",
+                objective: [
+                    { q: "«تصنيف السكان حسب النوع إلى ذكور وإناث» يُقصد به التركيب:", options: ["النوعي", "العمري", "الاقتصادي", "الجيولوجي"], correct: 0 },
+                    { q: "تشهد دول شبه الجزيرة العربية ارتفاعاً في نسبة:", options: ["الإناث", "الذكور", "كبار السن", "صغار السن"], correct: 1 },
+                    { q: "تبلغ نسبة الإناث في شبه الجزيرة العربية حوالي:", options: ["10%", "20%", "30%", "40%"], correct: 3 },
+                    { q: "تبلغ نسبة الذكور في شبه الجزيرة العربية حوالي:", options: ["20%", "40%", "60%", "80%"], correct: 2 }
+                ],
+                essay: [
+                    {
+                        q: "بم تفسر: انخفاض نسبة الذكور في اليمن؟",
+                        options: [
+                            "أ. الهجرة إلى الخارج للعمل   |   ب. الحروب.",
+                            "أ. قلة المواليد الذكور   |   ب. ارتفاع مستوى المعيشة.",
+                            "أ. التقدم الطبي   |   ب. كثرة الأمطار."
+                        ],
+                        correct: 0,
+                        modelAnswer: ["بسبب الهجرة (للبحث عن فرص عمل).", "بسبب الحروب."]
+                    },
+                    {
+                        q: "ما القطاعات التي تعمل بها العمالة الوافدة إلى شبه الجزيرة العربية؟",
+                        options: [
+                            "أ. الزراعة  |  ب. الرعي  |  ج. صيد الأسماك والإنشاء والتعمير.",
+                            "أ. الفضاء والطيران  |  ب. صناعة السفن النووية  |  ج. التعدين القطبي.",
+                            "أ. التعليم الجامعي فقط  |  ب. السياحة الجليدية  |  ج. قطع الأخشاب."
+                        ],
+                        correct: 0,
+                        modelAnswer: ["الزراعة.", "الرعي.", "صيد الأسماك - الإنشاء والتعمير."]
+                    }
+                ]
+            },
+            {
+                id: 6,
+                unit: "الوحدة الرابعة: السكان في شبه الجزيرة العربية",
+                title: "ورقة عمل (6): التوزيع السكاني في شبه الجزيرة العربية",
+                objective: [
+                    { q: "يتركز السكان في المنطقة الوسطى في شبه الجزيرة العربية حيث العاصمة:", options: ["الدوحة", "المنامة", "صنعاء", "الرياض"], correct: 3 },
+                    { q: "تعد من المدن المقدسة التي يتركز بها السكان في شبه الجزيرة العربية:", options: ["مكة المكرمة", "المنامة", "الرياض", "صنعاء"], correct: 0 },
+                    { q: "يُعد من موانئ تصدير النفط التي يتركز بها السكان في دولة قطر:", options: ["الجبيل", "الأحمدي", "مسيعيد", "صلالة"], correct: 2 },
+                    { q: "تعد من المناطق الخالية من السكان في شبه الجزيرة العربية:", options: ["جبال اليمن", "صحراء الربع الخالي", "إقليم الباطنة والجبل الأخضر", "غرب وجنوب غرب شبه الجزيرة"], correct: 1 }
+                ],
+                essay: [
+                    {
+                        q: "لماذا يتركز السكان في إقليم سهل الباطنة والجبل الأخضر بسلطنة عُمان؟",
+                        options: [
+                            "أ. خصوبة التربة  |  ب. اعتدال المناخ  |  ج. وفرة المياه.",
+                            "أ. وجود حقول النفط  |  ب. كثرة الصحاري الرملية  |  ج. شدة الحرارة.",
+                            "أ. القرب من الموانئ الصناعية  |  ب. وجود الأنهار الكبرى  |  ج. قلة السكان."
+                        ],
+                        correct: 0,
+                        modelAnswer: ["خصوبة التربة.", "اعتدال المناخ.", "وفرة المياه."]
+                    },
+                    {
+                        q: "عدد أشهر المناطق الصحراوية التي يندر فيها السكان في شبه الجزيرة العربية.",
+                        options: [
+                            "أ. صحراء النفود  |  ب. صحراء الربع الخالي  |  ج. صحراء الدهناء.",
+                            "أ. سهل الباطنة  |  ب. جبال عسير  |  ج. ساحل الخليج العربي.",
+                            "أ. مدينة الرياض  |  ب. مدينة الدوحة  |  ج. مدينة مكة المكرمة."
+                        ],
+                        correct: 0,
+                        modelAnswer: ["صحراء النفود.", "صحراء الربع الخالي.", "صحراء الدهناء."]
+                    }
+                ]
+            },
+            {
+                id: 7,
+                unit: "الوحدة الخامسة: تاريخ العرب قبل الإسلام",
+                title: "ورقة عمل (7): العرب قبل الإسلام ج1",
+                objective: [
+                    { q: "«سكان شبه الجزيرة العربية الذين يتحدثون اللغة العربية» يُقصد بهم:", options: ["العرب", "العجم", "الفرس", "الروم"], correct: 0 },
+                    { q: "«العرب الذين أبادهم الله؛ فانقطع وجودهم» يُقصد بهم:", options: ["العرب الباقية", "العرب البائدة", "العرب العاربة", "العرب المستعربة"], correct: 1 },
+                    { q: "«العرب الذين كُتب لهم البقاء والاستمرار» يُقصد بهم:", options: ["العرب الباقية", "العرب البائدة", "العرب العاربة", "العرب المستعربة"], correct: 0 },
+                    { q: "أي مما يلي يُعد من أقوام العرب البائدة؟", options: ["عاد", "قريش", "حمير", "كهلان"], correct: 0 }
+                ],
+                essay: [
+                    {
+                        q: "ما أشهر أقوام العرب البائدة؟",
+                        options: [
+                            "أ. عاد وطسم  |  ب. ثمود وجديس  |  ج. أصحاب الأيكة.",
+                            "أ. قريش وتميم  |  ب. الأوس والخزرج  |  ج. بكر وتغلب.",
+                            "أ. حمير وكهلان  |  ب. ثقيف وهوازن  |  ج. بنو هاشم."
+                        ],
+                        correct: 0,
+                        modelAnswer: ["عاد - طسم.", "ثمود - جديس.", "أصحاب الأيكة."]
+                    },
+                    {
+                        q: "ما أقسام العرب الرئيسية؟",
+                        options: [
+                            "أ. العرب البائدة   |   ب. العرب الباقية.",
+                            "أ. عرب الشرق   |   ب. عرب الغرب.",
+                            "أ. سكان المدن   |   ب. سكان الجبال."
+                        ],
+                        correct: 0,
+                        modelAnswer: ["العرب البائدة.", "العرب الباقية."]
+                    }
+                ]
+            },
+            {
+                id: 8,
+                unit: "الوحدة الخامسة: تاريخ العرب قبل الإسلام",
+                title: "ورقة عمل (8): العرب قبل الإسلام ج2",
+                objective: [
+                    { q: "ينتسب العرب القحطانيون إلى:", options: ["عدنان", "قصي بن كلاب", "نبي الله إسماعيل", "يعرب بن قحطان"], correct: 3 },
+                    { q: "العرب العدنانيون من نسل نبي الله:", options: ["نوح عليه السلام", "موسى عليه السلام", "عيسى عليه السلام", "إسماعيل عليه السلام"], correct: 3 },
+                    { q: "ينتسب نبي الله محمد - عليه الصلاة والسلام - إلى قبيلة:", options: ["بكر", "قريش", "تميم", "كهلان"], correct: 1 },
+                    { q: "أُطلق على العدنانيين اسم عرب:", options: ["الشرق", "الغرب", "الشمال", "الجنوب"], correct: 2 }
+                ],
+                essay: [
+                    {
+                        q: "ما سبب هجرة القبائل القحطانية من اليمن إلى الوسط والشمال؟",
+                        options: [
+                            "أ. تصدع وانهيار سد مأرب   |   ب. سوء الأحوال الاقتصادية.",
+                            "أ. البحث عن النفط   |   ب. انتشار الثلوج في اليمن.",
+                            "أ. بناء المدن الساحلية   |   ب. التجارة البحرية مع الهند."
+                        ],
+                        correct: 0,
+                        modelAnswer: ["تصدع سد مأرب.", "سوء الأحوال الاقتصادية."]
+                    },
+                    {
+                        q: "ما أقسام العرب الباقية؟",
+                        options: [
+                            "أ. العرب العاربة (القحطانيون)   |   ب. العرب المستعربة (العدنانيون).",
+                            "أ. عاد   |   ب. ثمود.",
+                            "أ. الفرس   |   ب. الروم."
+                        ],
+                        correct: 0,
+                        modelAnswer: ["العرب العاربة (القحطانيون).", "العرب المستعربة (العدنانيون)."]
+                    }
+                ]
+            },
+            {
+                id: 9,
+                unit: "الوحدة الخامسة: تاريخ العرب قبل الإسلام",
+                title: "ورقة عمل (9 & 10): مظاهر حياة العرب (السياسية والاقتصادية)",
+                objective: [
+                    { q: "«جماعة من الناس ينتمون إلى أصل واحد، تربطهم رابطة الدم والنَّسَب» يُقصد بهم:", options: ["القبيلة", "الجماعة", "الطائفة", "الكيان"], correct: 0 },
+                    { q: "من الذي يرأس القبيلة عند العرب قبل الإسلام؟", options: ["أمير", "وزير", "شيخ القبيلة", "رئيس"], correct: 2 },
+                    { q: "الحرفة السائدة لسكان البادية في شبه الجزيرة العربية:", options: ["الرعي", "الزراعة", "التجارة", "الصناعة"], correct: 0 },
+                    { q: "شهدت أرض العرب رحلات تجارية عديدة، أهمها:", options: ["رحلة الصيف فقط", "رحلة الشتاء فقط", "رحلتا الشتاء والصيف", "الرحلات البحرية للهند فقط"], correct: 2 }
+                ],
+                essay: [
+                    {
+                        q: "على أي شيء تتوقف قوة القبيلة عند العرب قبل الإسلام؟",
+                        options: [
+                            "أ. عدد أفرادها   |   ب. مواردها المعيشية.",
+                            "أ. عدد السفن التي تمتلكها   |   ب. مساحة القصور.",
+                            "أ. قربها من البحار   |   ب. كثرة المصانع."
+                        ],
+                        correct: 0,
+                        modelAnswer: ["عدد أفرادها.", "مواردها المعيشية."]
+                    },
+                    {
+                        q: "اذكر أشهر الصناعات عند العرب قبل الإسلام.",
+                        options: [
+                            "أ. الحلي والمجوهرات  |  ب. الأسلحة والدروع  |  ج. العطور والأثاث والأواني.",
+                            "أ. السيارات والطائرات  |  ب. السفن البخارية  |  ج. الأجهزة الإلكترونية.",
+                            "أ. تكرير البترول  |  ب. صناعة الورق الحديث  |  ج. الزجاج الملون."
+                        ],
+                        correct: 0,
+                        modelAnswer: ["الحلي والمجوهرات.", "الأسلحة - الدروع.", "العطور - الأثاث - الأواني."]
+                    }
+                ]
+            },
+            {
+                id: 10,
+                unit: "الوحدة الخامسة: تاريخ العرب قبل الإسلام",
+                title: "ورقة عمل (11 & 12): الحياة الاجتماعية والدينية والعلمية",
+                objective: [
+                    { q: "كان البدو يسكنون البادية، ويعيشون في:", options: ["الخيام", "المدن", "الفنادق", "بيوت من الطين"], correct: 0 },
+                    { q: "يُعد من أشهر شعراء العرب قبل الإسلام:", options: ["جرير", "عنترة بن شداد", "أبو الطيب المتنبي", "جلال الدين الرومي"], correct: 1 },
+                    { q: "«علم يتعلّق بالظاهرات الجوية من سحب وأمطار، وحر وبرد» يُقصد به علم:", options: ["الطب", "الفلك", "الأنواء", "الأثر"], correct: 2 },
+                    { q: "«عبادة الله على دين سيدنا إبراهيم عليه السلام» يُقصد بها:", options: ["الحنيفية", "الإسلام", "اليهودية", "النصرانية"], correct: 0 }
+                ],
+                essay: [
+                    {
+                        q: "قارن بين العادات الحسنة والعادات السيئة عند العرب قبل الإسلام.",
+                        options: [
+                            "الحسنة: (كرم الضيافة، إغاثة الملهوف، الوفاء بالعهد)  |  السيئة: (العصبية للقبيلة، قطع الطرق، وأد البنات).",
+                            "الحسنة: (وأد البنات وقطع الطرق)  |  السيئة: (كرم الضيافة والوفاء بالعهد).",
+                            "الحسنة: (التجارة والزراعة)  |  السيئة: (الرعي والصناعة)."
+                        ],
+                        correct: 0,
+                        modelAnswer: ["العادات الحسنة: كرم الضيافة - إغاثة الملهوف - الوفاء بالعهد.", "العادات السيئة: العصبية للقبيلة - قطع الطرق - وأد البنات."]
+                    },
+                    {
+                        q: "ما أثر الإسلام على الحياة الاجتماعية عند العرب؟",
+                        options: [
+                            "أ. أقر مبدأ المساواة الاجتماعية  |  ب. شجع العادات الحسنة وحارب السيئة  |  ج. أعطى المرأة حقوقها كاملة.",
+                            "أ. شجع العصبية القبلية  |  ب. منع التجارة والسفر  |  ج. ألغى حقوق المرأة.",
+                            "أ. أهمل العلم والعلماء  |  ب. شجع على التفاخر بالأنساب فقط."
+                        ],
+                        correct: 0,
+                        modelAnswer: ["أقر مبدأ المساواة الاجتماعية.", "شجع العادات الحسنة وحارب العادات السيئة.", "أعطى المرأة حقوقها كاملة."]
+                    }
+                ]
+            },
+            {
+                id: 11,
+                unit: "الوحدة السادسة: قيمي وأخلاقي",
+                title: "ورقة عمل (14): الكرامة الإنسانية",
+                objective: [
+                    { q: "«احترام حقوق الإنسان بغض النظر عن جنسه ودينه أو لغته أو أصله» يُقصد به:", options: ["التسامح", "الاختلاف", "المواطنة", "الكرامة الإنسانية"], correct: 3 },
+                    { q: "مادة في الدستور القطري تنص على أن «الحرية الشخصية مكفولة»:", options: ["المادة 36", "المادة 46", "المادة 56", "المادة 66"], correct: 0 },
+                    { q: "أي مما يلي يُعد من صور الكرامة الإنسانية في الدستور القطري؟", options: ["منح المرأة حقوقها", "حماية الأموال والأعراض", "تحرير الإنسان من العبودية لغير الله", "عدم إكراه غير المسلمين على الدخول في الإسلام"], correct: 1 },
+                    { q: "أي مما يلي يُعد أيضاً من صور الكرامة الإنسانية في الدستور القطري؟", options: ["منح المرأة حقوقها", "الحرية الشخصية مكفولة للجميع", "تحرير الإنسان من العبودية لغير الله", "عدم إكراه غير المسلمين على الدخول في الإسلام"], correct: 1 }
+                ],
+                essay: [
+                    {
+                        q: "عدد صور الكرامة الإنسانية في الإسلام.",
+                        options: [
+                            "أ. تحرير الإنسان من العبودية لغير الله  |  ب. المساواة في الحقوق والواجبات  |  ج. منح المرأة حقوقها وعدم إكراه غير المسلمين على اعتناق الإسلام.",
+                            "أ. التمييز بين الناس حسب اللون  |  ب. حرمان المرأة من الميراث  |  ج. إجبار الناس على دين معين.",
+                            "أ. التفاخر بالمال والجاه  |  ب. السيطرة على حقوق الضعفاء."
+                        ],
+                        correct: 0,
+                        modelAnswer: ["تحرير الإنسان من العبودية لغير الله.", "المساواة في الحقوق والواجبات.", "منح المرأة حقوقها - عدم إكراه غير المسلمين على اعتناق الإسلام."]
+                    }
+                ]
+            }
+        ];
+
+        // 2. بيانات ملزمة الصف السادس (11 ورقة عمل كاملة مستخرجة من الملف المرفق)
+        const grade6Data = [
+            {
+                id: 1,
+                unit: "الوحدة الثالثة: الثقافة والهوية",
+                title: "ورقة عمل (1): المؤسسات الثقافية في دولة قطر ج1",
+                objective: [
+                    { q: "تأسست وزارة الثقافة في دولة قطر عام:", options: ["2019م", "2020م", "2021م", "2022م"], correct: 2 },
+                    { q: "أي الآتي يُعد من أهداف الحي الثقافي (كتارا)؟", options: ["رعاية شؤون الثقافة", "إتاحة كافة المصادر", "توفير مصادر إلكترونية", "تعريف الزوار بالثقافات"], correct: 3 },
+                    { q: "أنشئت وزارة الثقافة في عهد سمو الشيخ:", options: ["تميم بن حمد آل ثاني", "حمد بن خليفة آل ثاني", "خليفة بن حمد آل ثاني", "أحمد بن علي آل ثاني"], correct: 0 },
+                    { q: "يضم الحي الثقافي (كتارا) الجمعية القطرية:", options: ["للسرطان", "للسكري", "للتوحد", "للفنون التشكيلية"], correct: 3 }
+                ],
+                essay: [
+                    {
+                        q: "عدد أشهر المؤسسات الثقافية في دولة قطر.",
+                        options: [
+                            "أ. وزارة الثقافة  |  ب. مكتبة قطر الوطنية  |  ج. مؤسسة الحي الثقافي (كتارا).",
+                            "أ. مؤسسة حمد الطبية  |  ب. قطر للبترول  |  ج. الخطوط الجوية القطرية.",
+                            "أ. هيئة الأشغال العامة  |  ب. وزارة البلدية  |  ج. مصرف قطر المركزي."
+                        ],
+                        correct: 0,
+                        modelAnswer: ["وزارة الثقافة.", "مكتبة قطر الوطنية.", "مؤسسة الحي الثقافي (كتارا)."]
+                    },
+                    {
+                        q: "اذكر مهام وزارة الثقافة في دولة قطر.",
+                        options: [
+                            "أ. رعاية شؤون الثقافة  |  ب. تنظيم الفعاليات والاحتفال بالمناسبات الوطنية  |  ج. الترخيص بإنشاء الفرق الفنية.",
+                            "أ. بناء المدارس والمستشفيات  |  ب. تصدير النفط والغاز  |  ج. إنشاء الطرق والجسور.",
+                            "أ. الإشراف على الموانئ البحرية  |  ب. تنظيم حركة الطيران  |  ج. إصدار العملات."
+                        ],
+                        correct: 0,
+                        modelAnswer: ["رعاية شؤون الثقافة.", "تنظيم الفعاليات والاحتفال بالمناسبات الوطنية.", "الترخيص بإنشاء الفرق الفنية."]
+                    }
+                ]
+            },
+            {
+                id: 2,
+                unit: "الوحدة الثالثة: الثقافة والهوية",
+                title: "ورقة عمل (2): المؤسسات الثقافية في دولة قطر ج2",
+                objective: [
+                    { q: "فعالية ثقافية كبرى تنظمها دولة قطر:", options: ["منتدى قطر الاقتصادي", "كأس العالم تحت سن 17", "معرض الدوحة الدولي للكتاب", "القمة العالمية للتنمية الاجتماعية"], correct: 2 },
+                    { q: "يُعد من أهدافها تعزيز الاستكشاف وتشجيع الابتكار:", options: ["وزارة الثقافة", "المسرح الوطني", "مكتبة قطر الوطنية", "الحي الثقافي (كتارا)"], correct: 2 },
+                    { q: "توفر مكتبة قطر الوطنية أكثر من:", options: ["مليون كتاب مطبوع", "مليوني كتاب مطبوع", "ثلاثة ملايين كتاب مطبوع", "أربعة ملايين كتاب مطبوع"], correct: 0 },
+                    { q: "أي الآتي يُعد من خدمات مكتبة قطر الوطنية؟", options: ["رعاية شؤون الثقافة", "إتاحة كافة المصادر", "تعريف الزوار بالثقافات", "الترخيص بإنشاء الفرق الفنية"], correct: 1 }
+                ],
+                essay: [
+                    {
+                        q: "عدد الخدمات التي تقدمها مكتبة قطر الوطنية.",
+                        options: [
+                            "أ. إتاحة كافة مصادرها للجميع  |  ب. توفر مصادر إلكترونية  |  ج. توفر أكثر من مليون كتاب مطبوع.",
+                            "أ. تنظيم البطولات الرياضية  |  ب. العلاج الطبي المجاني  |  ج. بناء المتاحف البحرية.",
+                            "أ. منح القروض السكنية  |  ب. استيراد السلع الغذائية  |  ج. رصف الطرق."
+                        ],
+                        correct: 0,
+                        modelAnswer: ["إتاحة كافة مصادرها للجميع.", "توفر مصادر إلكترونية.", "توفر أكثر من مليون كتاب مطبوع."]
+                    },
+                    {
+                        q: "وضح جهود دولة قطر في المحافظة على ثقافة المجتمع القطري.",
+                        options: [
+                            "أ. اهتمام الدستور القطري بالتراث الثقافي   |   ب. تنظيم الفعاليات الثقافية المختلفة.",
+                            "أ. إغلاق المتاحف القديمة   |   ب. منع إقامة المعارض الفنية.",
+                            "أ. الاعتماد على الثقافات الأجنبية فقط   |   ب. إلغاء الاحتفالات الوطنية."
+                        ],
+                        correct: 0,
+                        modelAnswer: ["اهتمام الدستور القطري بالتراث الثقافي.", "تنظيم الفعاليات الثقافية المختلفة."]
+                    }
+                ]
+            },
+            {
+                id: 3,
+                unit: "الوحدة الرابعة: السكان في الوطن العربي",
+                title: "ورقة عمل (3): النمو السكاني وتركيبه ج1",
+                chartType: "g6_barPopulation",
+                objective: [
+                    { q: "يبلغ عدد سكان الوطن العربي لعام 2019م:", options: ["430.5 مليون نسمة", "530.5 مليون نسمة", "630.5 مليون نسمة", "730.5 مليون نسمة"], correct: 0 },
+                    { q: "أكثر دول الوطن العربي سكاناً لعام 2019م:", options: ["قطر", "مصر", "المغرب", "السعودية"], correct: 1 },
+                    { q: "أقل دول الوطن العربي سكاناً لعام 2019م:", options: ["قطر", "مصر", "جزر القمر", "السعودية"], correct: 2 },
+                    { q: "يشهد الوطن العربي معدلات مواليد:", options: ["ثابتة", "منخفضة", "معتدلة", "مرتفعة"], correct: 3 }
+                ],
+                essay: [
+                    {
+                        q: "ما أسباب انخفاض معدلات الوفيات في الوطن العربي؟",
+                        options: [
+                            "أ. ارتفاع مستوى المعيشة  |  ب. التقدم الطبي  |  ج. تقدم الرعاية الصحية والاهتمام بصحة الأمهات والمواليد.",
+                            "أ. قلة عدد المستشفيات  |  ب. انتشار الأوبئة  |  ج. نقص الغذاء.",
+                            "أ. الهجرة إلى الخارج  |  ب. انخفاض الدخل  |  ج. قلة الأطباء."
+                        ],
+                        correct: 0,
+                        modelAnswer: ["ارتفاع مستوى المعيشة.", "التقدم الطبي.", "تقدم الرعاية الصحية - الاهتمام بصحة الأمهات والمواليد."]
+                    },
+                    {
+                        q: "تأمل الشكل البياني (تطور سكان الوطن العربي)، ثم اختر الإجابة النموذجية الكاملة:",
+                        options: [
+                            "أ. عدد السكان عام 2000م: 278.2 مليون نسمة  |  ب. عام 2019م: 430.5 مليون نسمة  |  ج. السكان في: زيادة.",
+                            "أ. عدد السكان عام 2000م: 430.5 مليون نسمة  |  ب. عام 2019م: 278.2 مليون نسمة  |  ج. السكان في: نقصان.",
+                            "أ. عدد السكان عام 2000م: 310 مليون نسمة  |  ب. عام 2019م: 354 مليون نسمة  |  ج. السكان في: ثبات."
+                        ],
+                        correct: 0,
+                        modelAnswer: ["عدد سكان الوطن العربي عام 2000م: 278.2 مليون نسمة.", "عدد سكان الوطن العربي عام 2019م: 430.5 مليون نسمة.", "من خلال الشكل البياني: عدد السكان في زيادة."]
+                    }
+                ]
+            },
+            {
+                id: 4,
+                unit: "الوحدة الرابعة: السكان في الوطن العربي",
+                title: "ورقة عمل (4): النمو السكاني وتركيبه ج2",
+                chartType: "g6_pieAge",
+                objective: [
+                    { q: "تتمثل الزيادة غير الطبيعية للسكان في:", options: ["المواليد", "الوفيات", "الكثافة", "الهجرة"], correct: 3 },
+                    { q: "السبب في انخفاض معدلات الوفيات في الوطن العربي يعود إلى التقدم:", options: ["الطبي", "السياسي", "الإداري", "الاقتصادي"], correct: 0 },
+                    { q: "«تصنيف السكان حسب الفئات العمرية» يُقصد به:", options: ["توزيع السكان", "النمو السكاني", "الكثافة السكانية", "التركيب العمري"], correct: 3 },
+                    { q: "«تصنيف السكان حسب النوع إلى ذكور وإناث» يُقصد به:", options: ["التركيب النوعي", "النمو السكاني", "الكثافة السكانية", "توزيع السكان"], correct: 0 }
+                ],
+                essay: [
+                    {
+                        q: "اذكر أنواع التركيب السكاني.",
+                        options: [
+                            "أ. التركيب العمري   |   ب. التركيب النوعي.",
+                            "أ. التركيب الجيولوجي   |   ب. التركيب المناخي.",
+                            "أ. الزيادة الطبيعية   |   ب. الهجرة الخارجية."
+                        ],
+                        correct: 0,
+                        modelAnswer: ["التركيب العمري.", "التركيب النوعي."]
+                    },
+                    {
+                        q: "تأمل الشكل البياني (التركيب العمري لسكان الوطن العربي 2019م)، ثم اختر الإجابة النموذجية:",
+                        options: [
+                            "أ. الفئة الأكثر: الشباب (62.74%)  |  ب. الفئة الأقل: كبار السن (4.76%)  |  ج. الفئة التي تبلغ 32.5%: صغار السن.",
+                            "أ. الفئة الأكثر: كبار السن  |  ب. الفئة الأقل: الشباب  |  ج. الفئة التي تبلغ 32.5%: كبار السن.",
+                            "أ. الفئة الأكثر: صغار السن  |  ب. الفئة الأقل: الشباب  |  ج. الفئة التي تبلغ 32.5%: الشباب."
+                        ],
+                        correct: 0,
+                        modelAnswer: ["الفئة العمرية الأكثر في الوطن العربي: الشباب (62.74%).", "الفئة العمرية الأقل في الوطن العربي: كبار السن (4.76%).", "الفئة العمرية التي تبلغ نسبتها 32.5%: صغار السن (أقل من 15 سنة)."]
+                    }
+                ]
+            },
+            {
+                id: 5,
+                unit: "الوحدة الرابعة: السكان في الوطن العربي",
+                title: "ورقة عمل (5): التوزيع السكاني وكثافته ج1",
+                objective: [
+                    { q: "يرجع سبب تركز السكان في منطقة الهلال الخصيب إلى توفر:", options: ["المحيطات", "المدن المقدسة", "التضاريس الوعرة", "المياه العذبة والتربة الخصبة"], correct: 3 },
+                    { q: "يسكن منطقة وادي النيل والقرن الإفريقي من جملة سكان الوطن العربي حوالي:", options: ["25.5%", "35.5%", "45.5%", "55.5%"], correct: 1 },
+                    { q: "تضم منطقة المغرب العربي دول:", options: ["سوريا والعراق", "قطر والسعودية", "ليبيا وتونس والجزائر", "مصر والصومال وجيبوتي"], correct: 2 },
+                    { q: "يرجع سبب تركز السكان في منطقة المغرب العربي إلى:", options: ["المواصلات فقط", "وجود المدن المقدسة", "المياه العذبة والتربة الخصبة", "اعتدال المناخ وتوافر الأنشطة الاقتصادية"], correct: 3 }
+                ],
+                essay: [
+                    {
+                        q: "ما أبرز المناطق التي يتركز بها السكان في الوطن العربي؟",
+                        options: [
+                            "أ. وادي النيل والقرن الإفريقي  |  ب. المغرب العربي  |  ج. الهلال الخصيب وشبه الجزيرة العربية.",
+                            "أ. الصحراء الكبرى فقط  |  ب. الربع الخالي فقط.",
+                            "أ. الجبال الجليدية  |  ب. الغابات الاستوائية."
+                        ],
+                        correct: 0,
+                        modelAnswer: ["وادي النيل والقرن الإفريقي.", "المغرب العربي.", "الهلال الخصيب - شبه الجزيرة العربية."]
+                    },
+                    {
+                        q: "قارن بين العوامل الطبيعية والعوامل البشرية المؤثرة في توزيع السكان في الوطن العربي:",
+                        options: [
+                            "الطبيعية: (موارد المياه، المناخ، التضاريس)  |  البشرية: (الأنشطة الاقتصادية، الأحداث السياسية، النقل والمواصلات).",
+                            "الطبيعية: (المصانع والمدارس)  |  البشرية: (الأمطار والأنهار).",
+                            "الطبيعية: (الطرق والموانئ)  |  البشرية: (الجبال والسهول)."
+                        ],
+                        correct: 0,
+                        modelAnswer: ["العوامل الطبيعية: موارد المياه - المناخ - التضاريس.", "العوامل البشرية: الأنشطة الاقتصادية - الأحداث السياسية - النقل والمواصلات."]
+                    }
+                ]
+            },
+            {
+                id: 6,
+                unit: "الوحدة الرابعة: السكان في الوطن العربي",
+                title: "ورقة عمل (6): التوزيع السكاني وكثافته ج2",
+                objective: [
+                    { q: "أعلى دول الوطن العربي كثافة سكانية:", options: ["قطر", "البحرين", "جزر القمر", "السعودية"], correct: 1 },
+                    { q: "أقل دول الوطن العربي كثافة سكانية:", options: ["قطر", "مصر", "ليبيا", "السعودية"], correct: 2 },
+                    { q: "«إجمالي عدد السكان مقسوماً على المساحة الكلية للدولة» يُقصد به:", options: ["المواليد", "الوفيات", "الكثافة السكانية", "الهجرة"], correct: 2 },
+                    { q: "تضم منطقة الهلال الخصيب دول:", options: ["سوريا والعراق", "قطر والسعودية", "ليبيا وتونس والجزائر", "مصر والصومال وجيبوتي"], correct: 0 }
+                ],
+                essay: [
+                    {
+                        q: "ما أبرز الدول التي تضمها منطقة شبه الجزيرة العربية؟",
+                        options: [
+                            "أ. قطر والبحرين  |  ب. الإمارات وعُمان  |  ج. المملكة العربية السعودية والكويت واليمن.",
+                            "أ. مصر والسودان  |  ب. تونس والجزائر  |  ج. المغرب وموريتانيا.",
+                            "أ. سوريا ولبنان  |  ب. العراق والأردن  |  ج. فلسطين والصومال."
+                        ],
+                        correct: 0,
+                        modelAnswer: ["قطر - البحرين.", "الإمارات - عُمان.", "المملكة العربية السعودية - الكويت - اليمن."]
+                    },
+                    {
+                        q: "ما أسباب تركز السكان في وادي النيل والقرن الإفريقي؟",
+                        options: [
+                            "أ. وفرة المياه  |  ب. خصوبة التربة  |  ج. ممارسة الزراعة.",
+                            "أ. وجود الصحاري الرملية  |  ب. قلة الأمطار  |  ج. وعورة الجبال.",
+                            "أ. التعدين فقط  |  ب. الرعي المتنقل فقط."
+                        ],
+                        correct: 0,
+                        modelAnswer: ["وفرة المياه.", "خصوبة التربة.", "ممارسة الزراعة."]
+                    }
+                ]
+            },
+            {
+                id: 7,
+                unit: "الوحدة الخامسة: الخلافة الأموية",
+                title: "ورقة عمل (7): الخلافة الأموية (نشأتها وأبرز الخلفاء) ج1",
+                objective: [
+                    { q: "يرجع تسمية الدولة الأموية بهذا الاسم نسبة إلى:", options: ["عمرو بن هشام", "العاص بن وائل", "الوليد بن المغيرة", "أمية بن عبد شمس"], correct: 3 },
+                    { q: "أي الأسماء الآتية يُطلق على عام 41 هـ؟", options: ["عام الفيل", "عام الحزن", "عام الرمادة", "عام الجماعة"], correct: 3 },
+                    { q: "انتهى حكم الدولة الأموية على يد:", options: ["العباسيين", "الفاطميين", "الأيوبيين", "العثمانيين"], correct: 0 },
+                    { q: "المدينة التي اتخذها الأمويون عاصمة لهم:", options: ["بغداد", "دمشق", "القاهرة", "المدينة المنورة"], correct: 1 }
+                ],
+                essay: [
+                    {
+                        q: "ما أهم أعمال الخليفة الأموي معاوية بن أبي سفيان؟",
+                        options: [
+                            "أ. أسس الدولة الأموية  |  ب. أسس الدواوين  |  ج. اهتم بنظام الحسبة وتقوية الجيش والأسطول.",
+                            "أ. بنى مدينة بغداد  |  ب. فتح بلاد الأندلس  |  ج. أنشأ دار الحكمة.",
+                            "أ. حفر قناة السويس  |  ب. بنى الجامع الأزهر."
+                        ],
+                        correct: 0,
+                        modelAnswer: ["أسس الدولة الأموية.", "أسس الدواوين.", "اهتم بنظام الحسبة - اهتم بتقوية الجيش والأسطول."]
+                    },
+                    {
+                        q: "رتب خلفاء الدولة الأموية حسب التسلسل الزمني من الأقدم إلى الأحدث:",
+                        options: [
+                            "1. معاوية بن أبي سفيان (41-60هـ) ← 2. عبد الملك بن مروان (65-86هـ) ← 3. الوليد بن عبد الملك (86-96هـ) ← 4. عمر بن عبد العزيز (99-101هـ).",
+                            "1. عمر بن عبد العزيز ← 2. الوليد بن عبد الملك ← 3. معاوية بن أبي سفيان ← 4. عبد الملك بن مروان.",
+                            "1. الوليد بن عبد الملك ← 2. معاوية بن أبي سفيان ← 3. عمر بن عبد العزيز ← 4. عبد الملك بن مروان."
+                        ],
+                        correct: 0,
+                        modelAnswer: ["1. معاوية بن أبي سفيان (41 - 60 هـ).", "2. عبد الملك بن مروان (65 - 86 هـ).", "3. الوليد بن عبد الملك (86 - 96 هـ).", "4. عمر بن عبد العزيز (99 - 101 هـ)."]
+                    }
+                ]
+            },
+            {
+                id: 8,
+                unit: "الوحدة الخامسة: الخلافة الأموية",
+                title: "ورقة عمل (8): الخلافة الأموية (أبرز الخلفاء وأعمالهم) ج2",
+                objective: [
+                    { q: "بنى الخليفة الأموي الوليد بن عبد الملك:", options: ["الجامع الأموي", "مسجد قرطبة", "مسجد الزيتونة", "مسجد قبة الصخرة"], correct: 0 },
+                    { q: "خليفة أموي استمر في إرسال الحملات العسكرية إلى حدود الدولة البيزنطية:", options: ["معاوية بن أبي سفيان", "الوليد بن عبد الملك", "عبد الملك بن مروان", "عمر بن عبد العزيز"], correct: 1 },
+                    { q: "تُوفي الخليفة الأموي الوليد بن عبد الملك في:", options: ["حلب", "دمشق", "الموصل", "بغداد"], correct: 1 },
+                    { q: "عُرف عصر الخليفة الوليد بن عبد الملك بالعصر:", options: ["الفضي", "الذهبي", "النحاسي", "الحجري"], correct: 1 }
+                ],
+                essay: [
+                    {
+                        q: "ما أهم أعمال الخليفة الأموي عمر بن عبد العزيز؟",
+                        options: [
+                            "أ. اهتم بالعلم ورد المظالم  |  ب. أسقط الجزية عمن أسلم  |  ج. اهتم بالنواحي الاقتصادية.",
+                            "أ. أنشأ الأسطول البحري  |  ب. بنى الجامع الأموي  |  ج. عرب الدواوين.",
+                            "أ. فتح بلاد السند  |  ب. بنى مدينة القيروان."
+                        ],
+                        correct: 0,
+                        modelAnswer: ["اهتم بالعلم - رد المظالم.", "أسقط الجزية عمن أسلم.", "اهتم بالنواحي الاقتصادية."]
+                    },
+                    {
+                        q: "ما أبرز أعمال الخليفة عبد الملك بن مروان؟",
+                        options: [
+                            "أ. تنقيط المصحف الشريف  |  ب. تعريب الدواوين وإنشاء دار لسك العملة  |  ج. اهتم بالعمارة والفنون.",
+                            "أ. فتح بلاد الأندلس  |  ب. أسس نظام الحسبة  |  ج. بنى مدينة الكوفة.",
+                            "أ. أسقط الجزية عمن أسلم  |  ب. بنى جامع قرطبة."
+                        ],
+                        correct: 0,
+                        modelAnswer: ["تنقيط المصحف الشريف.", "تعريب الدواوين - إنشاء دار لسك العملة.", "اهتم بالعمارة والفنون."]
+                    }
+                ]
+            },
+            {
+                id: 9,
+                unit: "الوحدة الخامسة: الخلافة الأموية",
+                title: "ورقة عمل (9): الفتوحات في عهد الخلفاء الأمويين ج1",
+                objective: [
+                    { q: "امتدت الدولة الإسلامية في العهد الأموي من حدود الصين شرقاً إلى:", options: ["إسبانيا غرباً", "إسبانيا شرقاً", "إسبانيا شمالاً", "إسبانيا جنوباً"], correct: 0 },
+                    { q: "بلغت الفتوحات الإسلامية أقصى اتساع لها في عهد الخليفة:", options: ["معاوية بن أبي سفيان", "الوليد بن عبد الملك", "عبد الملك بن مروان", "عمر بن عبد العزيز"], correct: 1 },
+                    { q: "فتح القائد المسلم قتيبة بن مسلم بلاد:", options: ["السند", "الأندلس", "المغرب الأقصى", "ما وراء النهر"], correct: 3 },
+                    { q: "تم فتح شمال إفريقية بقيادة:", options: ["قتيبة بن مسلم", "عقبة بن نافع", "محمد بن القاسم", "طارق بن زياد"], correct: 1 }
+                ],
+                essay: [
+                    {
+                        q: "ما أهم فتوحات الدولة الأموية؟",
+                        options: [
+                            "أ. بلاد ما وراء النهر وبلاد السند  |  ب. جزر البحر المتوسط وشمال إفريقية  |  ج. بلاد المغرب الأقصى وبلاد الأندلس.",
+                            "أ. القارة الأمريكية وأستراليا  |  ب. جزر اليابان وكوريا.",
+                            "أ. بلاد الحبشة وجنوب إفريقيا فقط."
+                        ],
+                        correct: 0,
+                        modelAnswer: ["بلاد ما وراء النهر - بلاد السند.", "جزر البحر المتوسط - شمال إفريقية.", "بلاد المغرب الأقصى - بلاد الأندلس."]
+                    },
+                    {
+                        q: "قارن بين فتوحات (بلاد الأندلس، المغرب الأقصى، بلاد السند) من حيث القائد والخليفة والعام:",
+                        options: [
+                            "الأندلس: طارق بن زياد (92هـ) | المغرب الأقصى: موسى بن نصير (89هـ) | السند: محمد بن القاسم (92هـ) - جميعها في عهد الوليد بن عبد الملك.",
+                            "الأندلس: عقبة بن نافع (41هـ) | المغرب الأقصى: قتيبة بن مسلم (60هـ) | السند: معاوية بن أبي سفيان.",
+                            "الأندلس: محمد بن القاسم (89هـ) | السند: طارق بن زياد (92هـ) - في عهد عمر بن عبد العزيز."
+                        ],
+                        correct: 0,
+                        modelAnswer: [
+                            "بلاد الأندلس: القائد طارق بن زياد | الخليفة الوليد بن عبد الملك | العام 92 هـ.",
+                            "المغرب الأقصى: القائد موسى بن نصير | الخليفة الوليد بن عبد الملك | العام 89 هـ.",
+                            "بلاد السند: القائد محمد بن القاسم | الخليفة الوليد بن عبد الملك | العام 92 هـ."
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 10,
+                unit: "الوحدة الخامسة: الخلافة الأموية",
+                title: "ورقة عمل (10): الفتوحات في عهد الخلفاء الأمويين ج2",
+                objective: [
+                    { q: "ما اسم المعركة التي انتهت بهزيمة الأمويين على يد العباسيين؟", options: ["أحد", "بدر", "الزاب", "اليرموك"], correct: 2 },
+                    { q: "انتهت الدولة الأموية عام:", options: ["132 هـ", "232 هـ", "332 هـ", "432 هـ"], correct: 0 },
+                    { q: "تمت مطاردة الخليفة مروان بن محمد حتى وصل إلى:", options: ["مصر", "سوريا", "المغرب", "الجزائر"], correct: 0 },
+                    { q: "يُعد آخر خلفاء بني أمية الخليفة:", options: ["مروان بن محمد", "معاوية بن أبي سفيان", "عبد الملك بن مروان", "عمر بن عبد العزيز"], correct: 0 }
+                ],
+                essay: [
+                    {
+                        q: "ما أهم نتائج الفتوحات الإسلامية في العهد الأموي؟",
+                        options: [
+                            "أ. انتشار الإسلام وازدياد مساحة الدولة الإسلامية  |  ب. انتشار اللغة العربية وزيادة الموارد المالية  |  ج. انتشار الأمن.",
+                            "أ. تقلص مساحة الدولة الإسلامية  |  ب. ضعف التجارة والزراعة.",
+                            "أ. اختفاء اللغة العربية  |  ب. توقف حركة العلم."
+                        ],
+                        correct: 0,
+                        modelAnswer: ["انتشار الإسلام - ازدياد مساحة الدولة الإسلامية.", "انتشار اللغة العربية - زيادة الموارد المالية.", "انتشار الأمن."]
+                    },
+                    {
+                        q: "ما أسباب ضعف الدولة الأموية وسقوطها؟",
+                        options: [
+                            "أ. ضعف بعض الخلفاء  |  ب. كثرة الثورات  |  ج. ظهور الدعوة العباسية.",
+                            "أ. قوة الخلفاء وعدلهم  |  ب. استقرار الأوضاع الداخلية.",
+                            "أ. اتساع الفتوحات في الصين."
+                        ],
+                        correct: 0,
+                        modelAnswer: ["ضعف بعض الخلفاء.", "كثرة الثورات.", "ظهور الدعوة العباسية."]
+                    }
+                ]
+            },
+            {
+                id: 11,
+                unit: "الوحدة السادسة: القيم والأخلاق",
+                title: "ورقة عمل (11): التنوع والاختلاف",
+                objective: [
+                    { q: "أي الآتي يُعد من مظاهر التنوع والاختلاف؟", options: ["تأكيد مبدأ المساواة", "السخرية من الآخرين", "التمييز في المعاملة", "التعصب للرأي الشخصي"], correct: 0 },
+                    { q: "أي الآتي يُعد أيضاً من مظاهر التنوع والاختلاف؟", options: ["السخرية من الآخرين", "التمييز في المعاملة", "حرية التعبير عن الرأي", "التعصب للرأي الشخصي"], correct: 2 },
+                    { q: "«حديث أو نقاش بين طرفين أو عدة أطراف بهدف الوصول إلى الحقيقة أو حل خلاف ما» يُقصد به:", options: ["الحوار", "الجدال", "الرأي", "المحاضرة"], correct: 0 },
+                    { q: "يُعد من فوائد الحوار الناجح:", options: ["السخرية", "الاستهزاء", "التعصب", "احترام الآخرين"], correct: 3 }
+                ],
+                essay: [
+                    {
+                        q: "ما أهم جوانب تنوع المجتمعات الإنسانية؟",
+                        options: [
+                            "أ. اللغة والديانة  |  ب. العادات والتقاليد والأفكار  |  ج. اختلاف الآراء ووجهات النظر.",
+                            "أ. التشابه التام في كل شيء  |  ب. منع الحوار بين الناس.",
+                            "أ. التعصب للرأي الواحد فقط."
+                        ],
+                        correct: 0,
+                        modelAnswer: ["اللغة - الديانة.", "العادات والتقاليد والأفكار.", "اختلاف الآراء ووجهات النظر."]
+                    },
+                    {
+                        q: "اذكر أسس الحوار الناجح.",
+                        options: [
+                            "أ. تحديد هدف واضح للحوار  |  ب. اختيار الزمان والمكان المناسبين  |  ج. الاستماع للطرف الآخر.",
+                            "أ. مقاطعة المتحدث باستمرار  |  ب. رفع الصوت والغضب.",
+                            "أ. السخرية من آراء الآخرين."
+                        ],
+                        correct: 0,
+                        modelAnswer: ["تحديد هدف واضح للحوار.", "اختيار الزمان والمكان المناسبين.", "الاستماع للطرف الآخر."]
+                    }
+                ]
+            }
+        ];
+
+        // حالة التطبيق
+        const STORAGE_KEY = "alwajbah_social_workbook_progress_v1";
+
+        let state = {
+            grade: "5",
+            studentName: "",
+            studentClass: "خامس / 1",
+            points: 0,
+            currentLessonIndex: 0,
+            currentSection: "objective",
+            answers: {} // تخزين الإجابات حسب المفتاح "grade_lessonId_type_qIdx"
+        };
+
+        let activeChartInstance = null;
+
+        // حفظ التقدم تلقائياً في ذاكرة المتصفح
+        function saveProgress() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.warn("تعذر حفظ التقدم محلياً", e);
+            }
+        }
+
+        // استرجاع التقدم المحفوظ عند فتح المنصة
+        function loadSavedProgress() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return false;
+                const parsed = JSON.parse(raw);
+                if (parsed && parsed.studentName) {
+                    state = { ...state, ...parsed };
+                    return true;
+                }
+            } catch (e) {
+                console.warn("تعذر قراءة التقدم المحفوظ", e);
+            }
+            return false;
+        }
+
+        // تحديث قائمة الشعب عند اختيار خامس أو سادس
+        function handleGradeChange(gradeVal, preserveClass = false) {
+            state.grade = gradeVal;
+            const selectEl = document.getElementById('input-student-class');
+            const prefix = gradeVal === "5" ? "خامس" : "سادس";
+            const maxSections = gradeVal === "5" ? 12 : 8;
+            selectEl.innerHTML = "";
+            for (let i = 1; i <= maxSections; i++) {
+                const opt = document.createElement('option');
+                opt.value = `${prefix} / ${i}`;
+                opt.textContent = `${prefix} / ${i}`;
+                selectEl.appendChild(opt);
+            }
+            if (preserveClass && state.studentClass && state.studentClass.startsWith(prefix)) {
+                selectEl.value = state.studentClass;
+            }
+        }
+
+        // تهيئة الشعب واستعادة جلسة الطالب إن وجدت عند تحميل الصفحة
+        window.addEventListener('DOMContentLoaded', () => {
+            const hasSaved = loadSavedProgress();
+            if (hasSaved) {
+                // إبقاء حقل الاسم فارغاً في شاشة الدخول بينما يستكمل الطالب تقدمه تلقائياً
+                const radioEl = document.querySelector(`input[name="grade-choice"][value="${state.grade}"]`);
+                if (radioEl) radioEl.checked = true;
+                handleGradeChange(state.grade, true);
+                document.getElementById('input-student-name').value = "";
+
+                // الدخول مباشرة لاستكمال التدريب من حيث توقف الطالب
+                enterDashboard(false);
+            } else {
+                document.getElementById('input-student-name').value = "";
+                handleGradeChange("5");
+            }
+        });
+
+        // الحصول على مصفوفة دروس الصف المختار
+        function getCurrentLessons() {
+            return state.grade === "5" ? grade5Data : grade6Data;
+        }
+
+        // الدخول إلى لوحة التدريب
+        function enterDashboard(resetPosition = false) {
+            if (resetPosition) {
+                state.currentLessonIndex = 0;
+                state.currentSection = "objective";
+            }
+
+            document.getElementById('display-student-name').textContent = state.studentName;
+            document.getElementById('display-student-class').textContent = state.studentClass;
+            document.getElementById('workbook-grade-header').textContent =
+                state.grade === "5" ? "أوراق عمل الصف الخامس:" : "أوراق عمل الصف السادس:";
+
+            document.getElementById('student-login-card').classList.add('hidden');
+            document.getElementById('student-dashboard').classList.remove('hidden');
+
+            initLessonsTabs();
+            switchSectionTab(state.currentSection || 'objective', false);
+            renderLesson();
+            updateStatsUI();
+            saveProgress();
+        }
+
+        // تسجيل دخول الطالب
+        document.getElementById('student-login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const nameInput = document.getElementById('input-student-name').value.trim();
+            const classInput = document.getElementById('input-student-class').value;
+            const selectedGrade = document.querySelector('input[name="grade-choice"]:checked').value;
+
+            if (!nameInput) return;
+
+            const isSameStudent = (state.studentName === nameInput && state.grade === selectedGrade);
+            state.grade = selectedGrade;
+            state.studentName = nameInput;
+            state.studentClass = classInput;
+
+            enterDashboard(!isSameStudent);
+        });
+
+        // العودة لشاشة الواجهة الرئيسية (مع الاحتفاظ بالتقدم)
+        function resetToLogin() {
+            saveProgress();
+            document.getElementById('student-dashboard').classList.add('hidden');
+            document.getElementById('student-login-card').classList.remove('hidden');
+        }
+
+        // زر الرجوع للخلف الذكي (يرجع من المقالي للموضوعي، ثم للورقة السابقة، ثم للرئيسية)
+        function goBackNavigation() {
+            if (state.currentSection === 'essay') {
+                switchSectionTab('objective');
+                return;
+            }
+            if (state.currentLessonIndex > 0) {
+                state.currentLessonIndex--;
+                state.currentSection = 'objective';
+                initLessonsTabs();
+                switchSectionTab('objective', false);
+                renderLesson();
+                saveProgress();
+            } else {
+                resetToLogin();
+            }
+        }
+
+        // الانتقال المباشر لورقة العمل السابقة (وإذا كان في الورقة الأولى يرجع للرئيسية)
+        function prevLessonNavigation() {
+            if (state.currentLessonIndex > 0) {
+                state.currentLessonIndex--;
+                state.currentSection = 'objective';
+                initLessonsTabs();
+                switchSectionTab('objective', false);
+                renderLesson();
+                saveProgress();
+                window.scrollTo({ top: 180, behavior: 'smooth' });
+            } else {
+                resetToLogin();
+            }
+        }
+
+        // الانتقال للورقة التالية
+        function nextLessonNavigation() {
+            const lessons = getCurrentLessons();
+            const currentLesson = lessons[state.currentLessonIndex];
+
+            if (state.currentSection === 'objective') {
+                switchSectionTab('essay');
+                window.scrollTo({ top: 180, behavior: 'smooth' });
+                return;
+            }
+
+            // التحقق من إتمام الورقة الحالية قبل السماح بالانتقال للتالية
+            if (!isLessonCompleted(currentLesson)) {
+                const remaining = getLessonRemainingCount(currentLesson);
+                showCustomAlert(`عذراً يا بطل! يجب عليك إنهاء جميع أسئلة "${currentLesson.title}" أولاً (متبقي لديك ${remaining} سؤال/أسئلة) قبل الانتقال للورقة التالية.`);
+                return;
+            }
+
+            if (state.currentLessonIndex < lessons.length - 1) {
+                state.currentLessonIndex++;
+                state.currentSection = 'objective';
+                initLessonsTabs();
+                switchSectionTab('objective', false);
+                renderLesson();
+                saveProgress();
+                window.scrollTo({ top: 180, behavior: 'smooth' });
+            } else {
+                openCertificateModal();
+            }
+        }
+
+        // دوال مساعدة للتحقق من اكتمال ورقة العمل وعدد الأسئلة المتبقية
+        function getLessonRemainingCount(lesson) {
+            let remaining = 0;
+            lesson.objective.forEach((_, qI) => {
+                if (state.answers[`${state.grade}_${lesson.id}_obj_${qI}`] === undefined) remaining++;
+            });
+            lesson.essay.forEach((_, qI) => {
+                if (state.answers[`${state.grade}_${lesson.id}_essay_${qI}`] === undefined) remaining++;
+            });
+            return remaining;
+        }
+
+        function isLessonCompleted(lesson) {
+            return getLessonRemainingCount(lesson) === 0;
+        }
+
+        // تحديد أعلى ورقة مسموح للطالب الوصول إليها (أول ورقة غير مكتملة)
+        function getMaxUnlockedLessonIndex() {
+            const lessons = getCurrentLessons();
+            for (let i = 0; i < lessons.length; i++) {
+                if (!isLessonCompleted(lessons[i])) {
+                    return i;
+                }
+            }
+            return lessons.length - 1;
+        }
+
+        let alertTimeout = null;
+        function showCustomAlert(msg) {
+            const box = document.getElementById('custom-toast-alert');
+            const textEl = document.getElementById('custom-toast-message');
+            textEl.textContent = msg;
+            box.classList.remove('hidden');
+            box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            if (alertTimeout) clearTimeout(alertTimeout);
+            alertTimeout = setTimeout(() => {
+                hideCustomAlert();
+            }, 6000);
+        }
+
+        function hideCustomAlert() {
+            document.getElementById('custom-toast-alert').classList.add('hidden');
+        }
+
+        // توليد تبويبات أوراق العمل مع تمييز الأوراق المكتملة والمقفلة
+        function initLessonsTabs() {
+            const container = document.getElementById('lessons-tabs');
+            container.innerHTML = "";
+            const lessons = getCurrentLessons();
+            const maxUnlocked = getMaxUnlockedLessonIndex();
+
+            lessons.forEach((lesson, idx) => {
+                const btn = document.createElement('button');
+                const isActive = idx === state.currentLessonIndex;
+                const isCompleted = isLessonCompleted(lesson);
+                const isLocked = idx > maxUnlocked;
+
+                btn.className = `shrink-0 px-5 py-3 rounded-2xl text-sm sm:text-base font-black transition border-2 flex items-center gap-2 ${
+                    isActive
+                    ? 'bg-qatar-maroon text-white border-qatar-maroon shadow-md'
+                    : isCompleted
+                        ? 'bg-emerald-50 text-emerald-900 border-emerald-300 hover:border-emerald-500'
+                        : isLocked
+                            ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed opacity-80'
+                            : 'bg-slate-50 text-slate-800 border-slate-200 hover:border-qatar-maroon/50'
+                }`;
+
+                let statusIcon = '';
+                if (isCompleted) statusIcon = '<i class="fas fa-check-circle text-emerald-500"></i>';
+                else if (isLocked) statusIcon = '<i class="fas fa-lock text-slate-400"></i>';
+
+                btn.innerHTML = `${statusIcon}<span>${lesson.title}</span>`;
+                btn.onclick = () => {
+                    if (isLocked) {
+                        const prevLesson = lessons[maxUnlocked];
+                        showCustomAlert(`هذه الورقة مقفلة حالياً! أكمل "${prevLesson.title}" أولاً لفتح أوراق العمل التالية.`);
+                        return;
+                    }
+                    hideCustomAlert();
+                    state.currentLessonIndex = idx;
+                    initLessonsTabs();
+                    renderLesson();
+                    saveProgress();
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        // التبديل بين قسم الأسئلة الموضوعية والمقالية
+        function switchSectionTab(section, shouldSave = true) {
+            state.currentSection = section;
+            const objTab = document.getElementById('tab-objective');
+            const essayTab = document.getElementById('tab-essay');
+            const objContainer = document.getElementById('objective-questions-container');
+            const essayContainer = document.getElementById('essay-questions-container');
+
+            if (section === 'objective') {
+                objTab.className = "p-5 rounded-2xl border-2 border-qatar-maroon bg-qatar-light/70 text-qatar-maroon font-black flex items-center justify-between transition shadow-sm";
+                essayTab.className = "p-5 rounded-2xl border-2 border-slate-200 bg-white text-slate-800 hover:border-qatar-maroon/50 font-black flex items-center justify-between transition";
+                objContainer.classList.remove('hidden');
+                essayContainer.classList.add('hidden');
+            } else {
+                essayTab.className = "p-5 rounded-2xl border-2 border-amber-500 bg-amber-50 text-amber-900 font-black flex items-center justify-between transition shadow-sm";
+                objTab.className = "p-5 rounded-2xl border-2 border-slate-200 bg-white text-slate-800 hover:border-qatar-maroon/50 font-black flex items-center justify-between transition";
+                essayContainer.classList.remove('hidden');
+                objContainer.classList.add('hidden');
+            }
+            if (shouldSave) saveProgress();
+        }
+
+        // عرض الدرس المختار بأسئلته بخط كبير وبولد
+        function renderLesson() {
+            const lessons = getCurrentLessons();
+            const lesson = lessons[state.currentLessonIndex];
+            document.getElementById('current-unit-badge').textContent = lesson.unit;
+            document.getElementById('current-lesson-title').textContent = lesson.title;
+
+            // 1. بناء الأسئلة الموضوعية بخط كبير بولد
+            const objContainer = document.getElementById('objective-questions-container');
+            objContainer.innerHTML = "";
+            let objAnsweredCount = 0;
+
+            lesson.objective.forEach((item, qIdx) => {
+                const ansKey = `${state.grade}_${lesson.id}_obj_${qIdx}`;
+                const userAns = state.answers[ansKey];
+                if (userAns !== undefined) objAnsweredCount++;
+
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-3xl p-6 sm:p-8 card-shadow border-2 border-slate-100 space-y-5";
+
+                let optionsHtml = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">`;
+                item.options.forEach((opt, optIdx) => {
+                    let btnStyle = "border-slate-200 bg-slate-50 hover:bg-qatar-light/50 hover:border-qatar-maroon text-slate-900";
+                    let iconHtml = `<span class="w-9 h-9 rounded-xl bg-white border-2 border-slate-300 text-base font-black flex items-center justify-center shrink-0">${['أ','ب','ج','د'][optIdx]}</span>`;
+
+                    if (userAns !== undefined) {
+                        if (optIdx === item.correct) {
+                            btnStyle = "border-emerald-500 bg-emerald-50 text-emerald-950 ring-2 ring-emerald-200";
+                            iconHtml = `<span class="w-9 h-9 rounded-xl bg-emerald-600 text-white text-base font-black flex items-center justify-center shrink-0"><i class="fas fa-check"></i></span>`;
+                        } else if (optIdx === userAns && userAns !== item.correct) {
+                            btnStyle = "border-red-500 bg-red-50 text-red-950";
+                            iconHtml = `<span class="w-9 h-9 rounded-xl bg-red-600 text-white text-base font-black flex items-center justify-center shrink-0"><i class="fas fa-times"></i></span>`;
+                        } else {
+                            btnStyle = "border-slate-100 bg-slate-50/50 text-slate-400 opacity-75";
+                        }
+                    }
+
+                    optionsHtml += `
+                        <button onclick="answerObjective(${lesson.id}, ${qIdx}, ${optIdx})" ${userAns !== undefined ? 'disabled' : ''}
+                            class="option-btn p-4 sm:p-5 rounded-2xl border-2 text-right font-black text-lg sm:text-xl flex items-center gap-3.5 ${btnStyle}">
+                            ${iconHtml}
+                            <span class="leading-snug">${opt}</span>
+                        </button>
+                    `;
+                });
+                optionsHtml += `</div>`;
+
+                card.innerHTML = `
+                    <div class="flex items-start gap-4">
+                        <span class="bg-qatar-maroon text-white w-10 h-10 rounded-xl flex items-center justify-center font-black text-lg shrink-0 mt-0.5">${qIdx + 1}</span>
+                        <h4 class="font-black text-slate-900 text-xl sm:text-2xl leading-relaxed">${item.q}</h4>
+                    </div>
+                    ${optionsHtml}
+                `;
+                objContainer.appendChild(card);
+            });
+
+            document.getElementById('obj-counter').textContent = `${objAnsweredCount} / ${lesson.objective.length}`;
+
+            // 2. بناء الأسئلة المقالية الذكية بخط كبير بولد
+            const essayContainer = document.getElementById('essay-questions-container');
+            essayContainer.innerHTML = "";
+
+            // إضافة الرسم البياني إذا كانت الورقة تحتوي على شكل بياني
+            if (lesson.chartType) {
+                const chartCard = document.createElement('div');
+                chartCard.className = "bg-white rounded-3xl p-6 card-shadow border-2 border-slate-100";
+                chartCard.innerHTML = `
+                    <h4 class="font-black text-qatar-maroon text-lg sm:text-xl mb-4 flex items-center gap-2">
+                        <i class="fas fa-chart-pie"></i>
+                        <span>الشكل البياني التوضيحي للدرس (تأمله جيداً قبل الإجابة):</span>
+                    </h4>
+                    <div class="max-w-xl mx-auto h-64">
+                        <canvas id="lesson-dynamic-chart"></canvas>
+                    </div>
+                `;
+                essayContainer.appendChild(chartCard);
+                setTimeout(() => renderChart(lesson.chartType), 50);
+            }
+
+            let essayAnsweredCount = 0;
+
+            lesson.essay.forEach((item, qIdx) => {
+                const ansKey = `${state.grade}_${lesson.id}_essay_${qIdx}`;
+                const userAns = state.answers[ansKey];
+                const isSolved = userAns !== undefined;
+                if (isSolved) essayAnsweredCount++;
+
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-3xl p-6 sm:p-8 card-shadow border-2 border-slate-100 space-y-5";
+
+                let choicesHtml = `<div class="space-y-4">`;
+                item.options.forEach((opt, optIdx) => {
+                    let style = "border-slate-200 bg-slate-50 hover:border-amber-500 hover:bg-amber-50/40 text-slate-900";
+                    if (isSolved) {
+                        if (optIdx === item.correct) {
+                            style = "border-emerald-500 bg-emerald-50 text-emerald-950 ring-2 ring-emerald-200";
+                        } else if (optIdx === userAns) {
+                            style = "border-red-400 bg-red-50 text-red-950";
+                        } else {
+                            style = "border-slate-100 bg-slate-50/40 text-slate-400 opacity-75";
+                        }
+                    }
+
+                    choicesHtml += `
+                        <button onclick="answerEssay(${lesson.id}, ${qIdx}, ${optIdx})" ${isSolved ? 'disabled' : ''}
+                            class="option-btn w-full p-4 sm:p-5 rounded-2xl border-2 text-right font-black text-lg sm:text-xl transition flex items-start gap-3.5 ${style}">
+                            <span class="w-9 h-9 rounded-xl bg-amber-500 text-white text-base font-black flex items-center justify-center shrink-0 mt-0.5">${optIdx + 1}</span>
+                            <span class="leading-relaxed">${opt}</span>
+                        </button>
+                    `;
+                });
+                choicesHtml += `</div>`;
+
+                // بطاقة الإجابة المقالية النموذجية الكاملة بخط كبير بولد
+                let modelBoxHtml = "";
+                if (isSolved) {
+                    const letters = ['أ', 'ب', 'ج', 'د'];
+                    const pointsList = item.modelAnswer.map((pt, i) => `
+                        <li class="flex items-start gap-3">
+                            <span class="bg-emerald-600 text-white text-sm sm:text-base w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5 font-black">${letters[i] || '•'}</span>
+                            <span class="font-black text-slate-900 text-lg sm:text-xl leading-relaxed">${pt}</span>
+                        </li>
+                    `).join('');
+
+                    modelBoxHtml = `
+                        <div class="mt-5 bg-gradient-to-l from-emerald-50 to-teal-50 border-2 border-emerald-400 rounded-2xl p-5 sm:p-6 space-y-4">
+                            <div class="flex items-center gap-2.5 text-emerald-900 font-black text-lg sm:text-xl border-b-2 border-emerald-200 pb-2.5">
+                                <i class="fas fa-book-open text-emerald-600 text-2xl"></i>
+                                <span>الإجابة المقالية النموذجية الكاملة (احفظها للاختبار):</span>
+                            </div>
+                            <ul class="space-y-3">
+                                ${pointsList}
+                            </ul>
+                        </div>
+                    `;
+                }
+
+                card.innerHTML = `
+                    <div class="flex items-start gap-4">
+                        <span class="bg-amber-500 text-white w-10 h-10 rounded-xl flex items-center justify-center font-black text-lg shrink-0 mt-0.5">س${qIdx + 1}</span>
+                        <div class="space-y-1">
+                            <h4 class="font-black text-slate-900 text-xl sm:text-2xl leading-relaxed">${item.q}</h4>
+                            <p class="text-sm sm:text-base text-slate-600 font-extrabold">اختر الإجابة الصحيحة من الخيارات التالية لعرض الإجابة المقالية النموذجية الكاملة:</p>
+                        </div>
+                    </div>
+                    ${choicesHtml}
+                    ${modelBoxHtml}
+                `;
+                essayContainer.appendChild(card);
+            });
+
+            document.getElementById('essay-counter').textContent = `${essayAnsweredCount} / ${lesson.essay.length}`;
+        }
+
+        // معالجة إجابة السؤال الموضوعي
+        function answerObjective(lessonId, qIdx, optIdx) {
+            const ansKey = `${state.grade}_${lessonId}_obj_${qIdx}`;
+            if (state.answers[ansKey] !== undefined) return;
+
+            state.answers[ansKey] = optIdx;
+            const lessons = getCurrentLessons();
+            const lesson = lessons.find(l => l.id === lessonId);
+            if (optIdx === lesson.objective[qIdx].correct) {
+                state.points += 10;
+            }
+            initLessonsTabs();
+            renderLesson();
+            updateStatsUI();
+            saveProgress();
+        }
+
+        // معالجة إجابة السؤال المقالي
+        function answerEssay(lessonId, qIdx, optIdx) {
+            const ansKey = `${state.grade}_${lessonId}_essay_${qIdx}`;
+            if (state.answers[ansKey] !== undefined) return;
+
+            state.answers[ansKey] = optIdx;
+            const lessons = getCurrentLessons();
+            const lesson = lessons.find(l => l.id === lessonId);
+            if (optIdx === lesson.essay[qIdx].correct) {
+                state.points += 15;
+            }
+            initLessonsTabs();
+            renderLesson();
+            updateStatsUI();
+            saveProgress();
+        }
+
+        // تحديث عداد النقاط ونسبة الإنجاز والمستوى
+        function updateStatsUI() {
+            const lessons = getCurrentLessons();
+            let totalQuestions = 0;
+            let answeredQuestions = 0;
+
+            lessons.forEach(l => {
+                totalQuestions += l.objective.length + l.essay.length;
+                l.objective.forEach((_, idx) => {
+                    if (state.answers[`${state.grade}_${l.id}_obj_${idx}`] !== undefined) answeredQuestions++;
+                });
+                l.essay.forEach((_, idx) => {
+                    if (state.answers[`${state.grade}_${l.id}_essay_${idx}`] !== undefined) answeredQuestions++;
+                });
+            });
+
+            const percent = totalQuestions > 0 ? Math.round((answeredQuestions / totalQuestions) * 100) : 0;
+
+            document.getElementById('student-points').textContent = state.points;
+            document.getElementById('student-progress-text').textContent = `${percent}%`;
+
+            // تحديث اللقب التشجيعي
+            const rankEl = document.getElementById('display-student-rank');
+            if (state.points >= 500) {
+                rankEl.innerHTML = `<i class="fas fa-crown text-amber-500"></i> المستوى: سفير الدراسات الاجتماعية الذهبي`;
+            } else if (state.points >= 250) {
+                rankEl.innerHTML = `<i class="fas fa-star text-amber-500"></i> المستوى: باحث متميز`;
+            } else if (state.points >= 100) {
+                rankEl.innerHTML = `<i class="fas fa-award text-amber-500"></i> المستوى: مجتهد متألق`;
+            } else {
+                rankEl.innerHTML = `<i class="fas fa-medal text-amber-500"></i> المستوى: مستكشف مبتدئ`;
+            }
+        }
+
+        // رسم الأشكال البيانية الخاصة بالخامس والسادس
+        function renderChart(type) {
+            const ctx = document.getElementById('lesson-dynamic-chart');
+            if (!ctx) return;
+            if (activeChartInstance) activeChartInstance.destroy();
+
+            if (type === 'g5_barPopulation') {
+                activeChartInstance = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['1980م', '1990م', '2000م', '2010م', '2017م', '2019م'],
+                        datasets: [{
+                            label: 'سكان شبه الجزيرة العربية (بالمليون نسمة)',
+                            data: [22, 35, 46.9, 67.8, 80, 86.8],
+                            backgroundColor: '#8A1538',
+                            borderRadius: 8
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false }
+                });
+            } else if (type === 'g5_pieAge') {
+                activeChartInstance = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['الشباب (15 - 65 سنة)', 'صغار السن (أقل من 15)', 'كبار السن (أكبر من 65)'],
+                        datasets: [{
+                            data: [75.1, 22.7, 2.2],
+                            backgroundColor: ['#EA580C', '#2563EB', '#64748B']
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false }
+                });
+            } else if (type === 'g6_barPopulation') {
+                activeChartInstance = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['2000م', '2005م', '2010م', '2016م', '2019م'],
+                        datasets: [{
+                            label: 'سكان الوطن العربي (بالمليون نسمة)',
+                            data: [278.2, 310, 354, 404.7, 430.5],
+                            backgroundColor: '#0F766E',
+                            borderRadius: 8
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false }
+                });
+            } else if (type === 'g6_pieAge') {
+                activeChartInstance = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['الشباب (15 - 65 سنة)', 'صغار السن (أقل من 15)', 'كبار السن (أكبر من 65)'],
+                        datasets: [{
+                            data: [62.74, 32.5, 4.76],
+                            backgroundColor: ['#B91C1C', '#1D4ED8', '#65A30D']
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false }
+                });
+            }
+        }
+
+        // فتح نافذة الشهادة الأفقية
+        function openCertificateModal() {
+            document.getElementById('cert-student-name').textContent = state.studentName || "طالب مدرسة الوجبة";
+            document.getElementById('cert-student-class').textContent = state.studentClass;
+            document.getElementById('cert-student-points').textContent = state.points;
+
+            const today = new Date();
+            document.getElementById('cert-date').textContent = today.toLocaleDateString('ar-QA', { year: 'numeric', month: 'long', day: 'numeric' });
+
+            document.getElementById('certificate-modal').classList.remove('hidden');
+
+            if (typeof confetti === 'function') {
+                confetti({ particleCount: 90, spread: 75, origin: { y: 0.6 } });
+            }
+        }
+
+        function closeCertificateModal() {
+            document.getElementById('certificate-modal').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
