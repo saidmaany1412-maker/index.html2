@@ -3,1781 +3,1447 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>منصة كراسة التدريبات والواجبات المنزلية (التفاعلية) | مدرسة الوجبة الابتدائية للبنين</title>
-    <!-- تحميل مكتبة Tailwind CSS -->
+    <title>وفي ذلك فليتنافس المتنافسون</title>
+    <!-- تحميل مكتبة Tailwind CSS للتصميم المتجاوب -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- تحميل خط Cairo و Amiri للغة العربية -->
+    <!-- تحميل خط Tajawal العربي العصري -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet">
-    <!-- أيقونات FontAwesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- مكتبة Chart.js للرسوم البيانية التفاعلية -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <!-- مكتبة Confetti للاحتفال -->
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <!-- تحميل مكتبة أيقونات Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- مكتبة احتفالات Confetti عند إعلان الفائز -->
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Cairo', 'sans-serif'],
-                        serif: ['Amiri', 'serif'],
-                    },
-                    colors: {
-                        qatar: {
-                            maroon: '#8A1538',
-                            dark: '#5E0B24',
-                            light: '#FDF2F5',
-                            gold: '#C59B27',
-                            sand: '#F7F3E9'
-                        }
-                    }
-                }
-            }
-        }
-    </script>
 
     <style>
         body {
-            background-color: #F8FAFC;
-            font-family: 'Cairo', sans-serif;
-            font-weight: 700;
-            overflow-x: hidden;
+            font-family: 'Tajawal', sans-serif;
+            background-color: #f8fafc;
         }
-        .qatar-pattern {
-            background-color: #8A1538;
-            background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1.5px, transparent 1.5px);
-            background-size: 18px 18px;
+        .custom-scrollbar::-webkit-scrollbar { height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 10px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        @keyframes pulse-gold {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4); }
+            50% { box-shadow: 0 0 0 10px rgba(245, 158, 11, 0); }
         }
-        .card-shadow {
-            box-shadow: 0 12px 30px -5px rgba(138, 21, 56, 0.1), 0 8px 12px -6px rgba(0, 0, 0, 0.05);
-        }
-        .option-btn {
-            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        .option-btn:hover:not(:disabled) {
-            transform: translateY(-2px);
-        }
+        .btn-gold { animation: pulse-gold 2s infinite; }
 
-        /* تنسيق الشهادة بالوضع الأفقي (Landscape) في العرض والطباعة */
-        .certificate-landscape-box {
-            aspect-ratio: 1.414 / 1;
-            width: 100%;
-            max-width: 960px;
-            margin: 0 auto;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-        }
-
-        @page {
-            size: A4 landscape;
-            margin: 0;
-        }
-
+        /* تنسيق الطباعة لشهادة التقدير */
         @media print {
-            body * {
-                visibility: hidden;
-            }
-            #certificate-printable, #certificate-printable * {
-                visibility: visible;
-            }
-            #certificate-printable {
-                position: fixed;
-                inset: 0;
-                width: 100vw;
-                height: 100vh;
-                max-width: none;
+            @page {
+                size: landscape;
                 margin: 0;
-                padding: 28px 40px;
+            }
+            body * { visibility: hidden; }
+            #certificate-print-area, #certificate-print-area * { visibility: visible; }
+            #certificate-print-area {
+                position: fixed !important;
+                inset: 0 !important;
+                width: 100vw !important;
+                height: 100vh !important;
+                margin: 0 !important;
+                padding: 40px !important;
+                background: white !important;
+                display: flex !important;
+                flex-direction: column !important;
+                align-items: center !important;
+                justify-content: center !important;
                 border-radius: 0 !important;
-                box-shadow: none !important;
-                border: 12px double #8A1538 !important;
-                background-color: #FDFBF7 !important;
-                -webkit-print-color-adjust: exact;
-                print-color-adjust: exact;
+                z-index: 9999;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
             }
-            .no-print {
-                display: none !important;
-            }
+            .no-print { display: none !important; }
         }
     </style>
 </head>
-<body class="text-slate-900 min-h-screen flex flex-col">
+<body class="text-slate-800 antialiased selection:bg-emerald-200 selection:text-emerald-900">
 
-    <!-- ========================================== -->
-    <!-- الشريط العلوي الرسمي المنسق بخط كبير وعريض -->
-    <!-- ========================================== -->
-    <header class="qatar-pattern text-white shadow-xl border-b-4 border-qatar-gold">
-        <div class="max-w-7xl mx-auto px-4 py-6 sm:py-8">
-            <div class="flex flex-col lg:flex-row items-center justify-between gap-6 text-center lg:text-right">
-                
-                <!-- الجانب الأيمن: اسم المنصة والمراجعة -->
-                <div class="space-y-2 flex-1">
-                    <div class="inline-flex items-center gap-2 bg-qatar-gold text-white px-4 py-1 rounded-full text-sm sm:text-base font-black shadow">
-                        <i class="fas fa-star"></i>
-                        <span>مراجعة عامة لاختبار نهاية الفصل الدراسي الأول 2026/2027م</span>
+    <!-- الشريط العلوي للمنصة -->
+    <header class="bg-gradient-to-l from-emerald-800 via-teal-700 to-emerald-900 text-white shadow-lg sticky top-0 z-30 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="bg-white/15 p-2.5 rounded-2xl backdrop-blur-sm border border-white/20">
+                        <i data-lucide="moon-star" class="w-7 h-7 text-amber-300"></i>
                     </div>
-                    <h1 class="text-2xl sm:text-4xl lg:text-[40px] font-black leading-tight tracking-tight drop-shadow-sm">
-                        منصة كراسة التدريبات والواجبات المنزلية (التفاعلية)
-                    </h1>
-                </div>
-
-                <!-- الجانب الأيسر: بيانات المدرسة والقسم والإعداد -->
-                <div class="bg-qatar-dark/70 backdrop-blur-md border-2 border-white/20 rounded-2xl p-4 sm:p-5 text-center lg:text-right shrink-0 shadow-lg space-y-1.5">
-                    <div class="text-lg sm:text-xl font-black text-white flex items-center justify-center lg:justify-start gap-2">
-                        <i class="fas fa-school text-qatar-gold"></i>
-                        <span>مدرسة الوجبة الابتدائية للبنين</span>
-                    </div>
-                    <div class="text-base sm:text-lg font-extrabold text-pink-100 flex items-center justify-center lg:justify-start gap-2">
-                        <i class="fas fa-globe-asia text-qatar-gold"></i>
-                        <span>قسم الدراسات الاجتماعية</span>
-                    </div>
-                    <div class="pt-1.5 mt-1.5 border-t border-white/20">
-                        <div class="text-base sm:text-lg font-black text-amber-300">
-                            إعداد الأستاذ/ سعيد معني بدوي
-                        </div>
-                        <div class="text-sm sm:text-base font-extrabold text-white/95">
-                            منسق الدراسات الاجتماعية
-                        </div>
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">وفي ذلك فليتنافس المتنافسون</h1>
+                        <p class="text-emerald-100 text-xs sm:text-sm">الأسبوع: من 19 إلى 26 ديسمبر 2026 • منصة المتابعة الأسبوعية للأبناء</p>
                     </div>
                 </div>
 
+                <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+                    <button onclick="showWinnerModal()" class="btn-gold flex items-center gap-2 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-slate-900 font-bold px-4 py-2.5 rounded-xl shadow-md transition-all transform hover:scale-105 cursor-pointer text-sm sm:text-base">
+                        <i data-lucide="trophy" class="w-5 h-5"></i>
+                        <span>إعلان بطل الأسبوع</span>
+                    </button>
+                    <button onclick="openSettingsModal()" class="flex items-center gap-1.5 bg-white/15 hover:bg-white/25 text-white font-medium px-3.5 py-2.5 rounded-xl backdrop-blur-sm border border-white/20 transition-all cursor-pointer text-sm" title="تعديل الأسماء والمقرر وإضافة الأبناء">
+                        <i data-lucide="user-plus" class="w-4 h-4"></i>
+                        <span>تعديل الأسماء والمقرر</span>
+                    </button>
+                    <button onclick="openTasksManagerModal()" class="flex items-center gap-1.5 bg-white/15 hover:bg-white/25 text-white font-medium px-3.5 py-2.5 rounded-xl backdrop-blur-sm border border-white/20 transition-all cursor-pointer text-sm" title="إضافة أعمال أو فتح وقفل الأعمال حسب الوضع">
+                        <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+                        <span>إدارة الأعمال</span>
+                    </button>
+                    <button onclick="openArchiveModal()" class="flex items-center gap-1.5 bg-white/15 hover:bg-white/25 text-white font-medium px-3.5 py-2.5 rounded-xl backdrop-blur-sm border border-white/20 transition-all cursor-pointer text-sm" title="سجل الأسابيع السابقة">
+                        <i data-lucide="archive" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">أرشيف الأسابيع</span>
+                    </button>
+                    <button onclick="openResetModal()" class="flex items-center gap-1.5 bg-rose-500/80 hover:bg-rose-600 text-white font-medium px-3.5 py-2.5 rounded-xl transition-all cursor-pointer text-sm" title="بدء أسبوع جديد">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">أسبوع جديد</span>
+                    </button>
+                </div>
             </div>
         </div>
     </header>
 
     <!-- المحتوى الرئيسي -->
-    <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-8">
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8 no-print">
 
-        <!-- ========================================== -->
-        <!-- شاشة اختيار الصف وتسجيل دخول الطالب         -->
-        <!-- ========================================== -->
-        <div id="student-login-card" class="max-w-2xl mx-auto bg-white rounded-3xl p-6 sm:p-10 card-shadow border-2 border-slate-100 text-center space-y-7 my-4">
-            <div class="w-24 h-24 bg-qatar-light text-qatar-maroon rounded-3xl mx-auto flex items-center justify-center text-5xl shadow-inner border-2 border-qatar-maroon/10">
-                <i class="fas fa-user-graduate"></i>
-            </div>
-            <div class="space-y-2">
-                <h2 class="text-2xl sm:text-3xl font-black text-slate-900">أهلاً بك يا بطل الوجبة!</h2>
-                <p class="text-slate-600 text-base sm:text-lg font-bold">اختر صفك الدراسي وأدخل بياناتك لبدء التدريب والحصول على شهادة التفوق</p>
+        <!-- قسم لوحة الصدارة الفورية -->
+        <section aria-label="لوحة ترتيب الأبناء">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <h2 class="text-lg sm:text-xl font-bold text-slate-800 flex items-center gap-2">
+                    <i data-lucide="bar-chart-3" class="w-6 h-6 text-emerald-600"></i>
+                    <span id="leaderboard-title">ترتيب النقاط المباشر</span>
+                </h2>
+                <span class="text-xs sm:text-sm text-slate-500 bg-white px-3 py-1 rounded-full border border-slate-200 shadow-sm">
+                    الصلاة/السنة/الذكر/المساعدة = 1 | مراجعة القرآن = 2 | الصيام = 3
+                </span>
             </div>
 
-            <form id="student-login-form" class="space-y-6 text-right">
-                
-                <!-- اختيار المرحلة الدراسية (خامس أم سادس) -->
-                <div>
-                    <label class="block text-base sm:text-lg font-black text-slate-800 mb-3">1. اختر الصف الدراسي: <span class="text-red-600">*</span></label>
-                    <div class="grid grid-cols-2 gap-4">
-                        <label class="cursor-pointer">
-                            <input type="radio" name="grade-choice" value="5" checked onchange="handleGradeChange('5')" class="peer sr-only">
-                            <div class="p-4 sm:p-5 rounded-2xl border-2 border-slate-200 bg-slate-50 peer-checked:border-qatar-maroon peer-checked:bg-qatar-light peer-checked:text-qatar-maroon text-center transition shadow-sm hover:border-qatar-maroon/50">
-                                <i class="fas fa-book-reader text-2xl sm:text-3xl mb-2 block"></i>
-                                <span class="text-lg sm:text-xl font-black block">الصف الخامس</span>
-                                <span class="text-xs sm:text-sm font-bold text-slate-500">11 ورقة عمل شاملة</span>
-                            </div>
-                        </label>
-                        <label class="cursor-pointer">
-                            <input type="radio" name="grade-choice" value="6" onchange="handleGradeChange('6')" class="peer sr-only">
-                            <div class="p-4 sm:p-5 rounded-2xl border-2 border-slate-200 bg-slate-50 peer-checked:border-qatar-maroon peer-checked:bg-qatar-light peer-checked:text-qatar-maroon text-center transition shadow-sm hover:border-qatar-maroon/50">
-                                <i class="fas fa-graduation-cap text-2xl sm:text-3xl mb-2 block"></i>
-                                <span class="text-lg sm:text-xl font-black block">الصف السادس</span>
-                                <span class="text-xs sm:text-sm font-bold text-slate-500">11 ورقة عمل شاملة</span>
-                            </div>
-                        </label>
+            <div id="leaderboard-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+        </section>
+
+        <!-- قسم اختيار الابن وعرض جدوله الأسبوعي -->
+        <section class="bg-white rounded-3xl shadow-sm border border-slate-200/80 overflow-hidden">
+            <div class="bg-slate-50/80 border-b border-slate-200 p-3 sm:p-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div id="child-tabs" class="grid grid-cols-2 sm:flex gap-2"></div>
+                    
+                    <div id="active-child-info" class="flex items-center gap-2 bg-emerald-50 text-emerald-800 px-4 py-2 rounded-2xl border border-emerald-200/70 text-sm font-medium">
+                        <i data-lucide="book-open" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                        <span>المقرر: <strong id="current-surah-display">ربع جزء</strong></span>
                     </div>
                 </div>
+            </div>
 
-                <!-- إدخال الاسم الثلاثي -->
-                <div>
-                    <label class="block text-base sm:text-lg font-black text-slate-800 mb-2">2. اسم الطالب الثلاثي: <span class="text-red-600">*</span></label>
-                    <input type="text" id="input-student-name" required placeholder="اكتب اسمك الثلاثي هنا..." class="w-full px-5 py-4 text-base sm:text-lg font-extrabold rounded-2xl border-2 border-slate-200 focus:border-qatar-maroon focus:ring-4 focus:ring-qatar-maroon/15 outline-none transition">
-                </div>
-
-                <!-- اختيار الشعبة -->
-                <div>
-                    <label class="block text-base sm:text-lg font-black text-slate-800 mb-2">3. الشعبة الدراسية: <span class="text-red-600">*</span></label>
-                    <select id="input-student-class" class="w-full px-5 py-4 text-base sm:text-lg font-extrabold rounded-2xl border-2 border-slate-200 focus:border-qatar-maroon outline-none bg-white">
-                        <!-- يتم تعبئة الشعب ديناميكياً حسب اختيار خامس أو سادس -->
-                    </select>
-                </div>
-
-                <button type="submit" class="w-full bg-qatar-maroon hover:bg-qatar-dark text-white font-black py-4 sm:py-5 rounded-2xl shadow-xl shadow-qatar-maroon/30 transition transform hover:-translate-y-0.5 flex items-center justify-center gap-3 text-xl">
-                    <span>ابدأ المراجعة واجمع النقاط</span>
-                    <i class="fas fa-arrow-left text-2xl"></i>
-                </button>
-            </form>
-        </div>
-
-        <!-- ========================================== -->
-        <!-- لوحة الطالب التفاعلية (STUDENT DASHBOARD)  -->
-        <!-- ========================================== -->
-        <div id="student-dashboard" class="hidden space-y-6">
-            
-            <!-- بطاقة معلومات الطالب والنقاط -->
-            <div class="bg-white rounded-3xl p-5 sm:p-6 card-shadow border-2 border-slate-100 flex flex-wrap items-center justify-between gap-4">
-                <div class="flex items-center gap-4">
-                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-qatar-maroon to-qatar-dark text-white flex items-center justify-center text-3xl font-black shadow">
-                        <i class="fas fa-user-astronaut"></i>
-                    </div>
+            <div class="p-4 sm:p-6">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                     <div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <h2 id="display-student-name" class="text-xl sm:text-2xl font-black text-slate-900">اسم الطالب</h2>
-                            <span id="display-student-class" class="text-sm sm:text-base bg-qatar-light text-qatar-maroon px-3 py-1 rounded-xl font-black border border-qatar-maroon/20">خامس / 1</span>
-                        </div>
-                        <p id="display-student-rank" class="text-base text-amber-600 font-black mt-1"><i class="fas fa-medal"></i> المستوى: مستكشف مبتدئ</p>
+                        <h3 id="table-child-title" class="text-xl font-extrabold text-slate-800">جدول متابعة: الابن الأول</h3>
+                        <p class="text-sm text-slate-500">اضغط على المربعات لتسجيل الإنجاز وحساب النقاط تلقائياً</p>
+                    </div>
+                    <div class="flex items-center gap-3 bg-slate-100 px-4 py-2 rounded-2xl">
+                        <span class="text-sm text-slate-600 font-medium">مجموع نقاط الأسبوع:</span>
+                        <span id="active-child-score" class="text-2xl font-black text-emerald-600">0</span>
+                        <span id="active-child-max" class="text-sm text-slate-400 font-bold">/ 118</span>
                     </div>
                 </div>
 
-                <!-- عداد النقاط والإنجاز وزر تغيير الصف والشهادة -->
-                <div class="flex flex-wrap items-center gap-3 sm:gap-4">
-                    <div class="bg-amber-50 border-2 border-amber-200 px-4 py-2.5 rounded-2xl text-center">
-                        <span class="text-xs sm:text-sm text-amber-800 font-extrabold block">مجموع النقاط</span>
-                        <span id="student-points" class="text-2xl sm:text-3xl font-black text-amber-600">0</span>
-                        <span class="text-xs sm:text-sm text-amber-700 font-extrabold">نقطة</span>
+                <div class="overflow-x-auto custom-scrollbar rounded-2xl border border-slate-200">
+                    <table class="w-full text-right border-collapse min-w-[1230px]">
+                        <thead id="tracker-thead">
+                            <tr class="bg-slate-800 text-white text-xs sm:text-sm">
+                                <th class="py-3.5 px-3 font-bold w-24 sticky right-0 bg-slate-800 z-10">اليوم</th>
+                                <th class="py-3.5 px-2 text-center font-bold w-20">المجموع</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tracker-tbody" class="divide-y divide-slate-200 text-xs sm:text-sm"></tbody>
+                    </table>
+                </div>
+
+                <div class="mt-4 flex flex-wrap items-center justify-between gap-3 pt-2">
+                    <div class="flex items-center gap-3 bg-slate-100 px-4 py-2 rounded-2xl">
+                        <span class="text-sm text-slate-600 font-medium">قيام الليل:</span>
+                        <span id="qiyam-count-badge" class="text-sm font-black px-2.5 py-1 rounded-xl bg-amber-100 text-amber-800">0 / 3 مرات</span>
                     </div>
-                    <div class="bg-emerald-50 border-2 border-emerald-200 px-4 py-2.5 rounded-2xl text-center">
-                        <span class="text-xs sm:text-sm text-emerald-800 font-extrabold block">نسبة الإنجاز</span>
-                        <span id="student-progress-text" class="text-2xl sm:text-3xl font-black text-emerald-600">0%</span>
-                    </div>
-                    <button onclick="openCertificateModal()" class="bg-gradient-to-r from-amber-500 to-yellow-600 hover:from-amber-600 hover:to-yellow-700 text-white font-black px-5 py-3.5 rounded-2xl shadow-lg transition flex items-center gap-2 text-base sm:text-lg">
-                        <i class="fas fa-certificate text-xl"></i>
-                        <span>عرض الشهادة</span>
-                    </button>
-                    <button onclick="resetToLogin()" class="bg-slate-800 hover:bg-slate-900 text-white font-black px-5 py-3.5 rounded-2xl shadow-md transition flex items-center gap-2 text-sm sm:text-base" title="الرجوع للواجهة الرئيسية">
-                        <i class="fas fa-arrow-right text-lg"></i>
-                        <span>الرجوع للرئيسية</span>
+                    <button onclick="markAllForChild()" class="text-xs sm:text-sm text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 font-bold px-3.5 py-2 rounded-xl transition-colors cursor-pointer">
+                        تحديد الكل كـ مكتمل لهذا الابن ✓
                     </button>
                 </div>
             </div>
-
-            <!-- شريط تنبيه مخصص (بدون استخدام alert) -->
-            <div id="custom-toast-alert" class="hidden bg-amber-50 border-2 border-amber-400 text-amber-950 rounded-2xl p-4 sm:p-5 shadow-lg flex items-center justify-between gap-4 transition-all">
-                <div class="flex items-center gap-3">
-                    <div class="w-11 h-11 rounded-xl bg-amber-500 text-white flex items-center justify-center text-xl shrink-0">
-                        <i class="fas fa-lock"></i>
-                    </div>
-                    <p id="custom-toast-message" class="font-black text-base sm:text-lg"></p>
-                </div>
-                <button onclick="hideCustomAlert()" class="text-amber-800 hover:text-amber-950 font-black px-3 py-1.5 rounded-xl bg-amber-200/70">حسناً</button>
-            </div>
-
-            <!-- شريط اختيار أوراق العمل -->
-            <div class="bg-white rounded-3xl p-5 card-shadow border-2 border-slate-100">
-                <div class="flex items-center justify-between mb-3">
-                    <h3 class="text-lg sm:text-xl font-black text-slate-900 flex items-center gap-2">
-                        <i class="fas fa-book-open text-qatar-maroon"></i>
-                        <span id="workbook-grade-header">أوراق عمل الصف الخامس:</span>
-                    </h3>
-                    <span class="text-sm font-extrabold text-slate-500">11 ورقة عمل شاملة (تُفتح بالتسلسل)</span>
-                </div>
-                <div id="lessons-tabs" class="flex overflow-x-auto pb-2 gap-3 scrollbar-thin">
-                    <!-- يتم توليد أزرار الدروس هنا عبر JS -->
-                </div>
-            </div>
-
-            <!-- منطقة عرض الدرس المختار وقسميه -->
-            <div id="lesson-content-area" class="space-y-6">
-                <!-- عنوان الدرس وتفاصيله -->
-                <div class="bg-gradient-to-l from-qatar-maroon to-qatar-dark text-white rounded-3xl p-6 shadow-lg flex flex-wrap items-center justify-between gap-4">
-                    <div class="flex items-center gap-3">
-                        <button onclick="goBackNavigation()" class="w-12 h-12 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/30 text-white flex items-center justify-center transition shrink-0" title="رجوع للخلف">
-                            <i class="fas fa-arrow-right text-xl"></i>
-                        </button>
-                        <div>
-                            <span id="current-unit-badge" class="text-sm bg-white/20 px-4 py-1 rounded-full font-extrabold">الوحدة</span>
-                            <h2 id="current-lesson-title" class="text-2xl sm:text-3xl font-black mt-2">عنوان الدرس</h2>
-                        </div>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-3">
-                        <div class="bg-white/15 backdrop-blur-sm px-5 py-3 rounded-2xl border border-white/25 text-base font-extrabold">
-                            <i class="fas fa-star text-yellow-300 ml-1"></i>
-                            <span>الموضوعي: 10 نقاط | المقالي: 15 نقطة</span>
-                        </div>
-                        <button onclick="prevLessonNavigation()" id="btn-prev-lesson" class="bg-white/20 hover:bg-white/30 border border-white/30 text-white px-5 py-3 rounded-2xl font-black text-base shadow transition flex items-center gap-2">
-                            <i class="fas fa-arrow-right"></i>
-                            <span>الورقة السابقة</span>
-                        </button>
-                        <button onclick="nextLessonNavigation()" id="btn-next-lesson" class="bg-qatar-gold hover:bg-amber-600 text-white px-5 py-3 rounded-2xl font-black text-base shadow transition flex items-center gap-2">
-                            <span>الورقة التالية</span>
-                            <i class="fas fa-arrow-left"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- التبويبات الفرعية: القسم الأول (موضوعي) والقسم الثاني (مقالي) -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <button onclick="switchSectionTab('objective')" id="tab-objective" class="p-5 rounded-2xl border-2 border-qatar-maroon bg-qatar-light/70 text-qatar-maroon font-black flex items-center justify-between transition shadow-sm">
-                        <div class="flex items-center gap-3">
-                            <span class="w-11 h-11 rounded-xl bg-qatar-maroon text-white flex items-center justify-center text-xl font-black">1</span>
-                            <div class="text-right">
-                                <div class="text-lg sm:text-xl">أولاً: الأسئلة الموضوعية</div>
-                                <div class="text-xs sm:text-sm font-bold text-slate-600">اختر الإجابة الصحيحة (تصحيح فوري)</div>
-                            </div>
-                        </div>
-                        <span id="obj-counter" class="text-sm sm:text-base bg-white px-3 py-1.5 rounded-xl border border-qatar-maroon/20 font-black">0 / 4</span>
-                    </button>
-
-                    <button onclick="switchSectionTab('essay')" id="tab-essay" class="p-5 rounded-2xl border-2 border-slate-200 bg-white text-slate-800 hover:border-qatar-maroon/50 font-black flex items-center justify-between transition">
-                        <div class="flex items-center gap-3">
-                            <span class="w-11 h-11 rounded-xl bg-amber-500 text-white flex items-center justify-center text-xl font-black">2</span>
-                            <div class="text-right">
-                                <div class="text-lg sm:text-xl">ثانياً: الأسئلة المقالية الذكية</div>
-                                <div class="text-xs sm:text-sm font-bold text-slate-500">اختر الإجابة لتثبيت النص المقالي الكامل</div>
-                            </div>
-                        </div>
-                        <span id="essay-counter" class="text-sm sm:text-base bg-slate-100 px-3 py-1.5 rounded-xl font-black">0 / 2</span>
-                    </button>
-                </div>
-
-                <!-- حاوية الأسئلة الموضوعية -->
-                <div id="objective-questions-container" class="space-y-5"></div>
-
-                <!-- حاوية الأسئلة المقالية -->
-                <div id="essay-questions-container" class="hidden space-y-6"></div>
-            </div>
-        </div>
+        </section>
 
     </main>
 
-    <!-- تذييل الصفحة الرسمي -->
-    <footer class="bg-white border-t-2 border-slate-200 mt-12 py-6 text-center text-slate-700 no-print">
-        <div class="max-w-7xl mx-auto px-4 space-y-2">
-            <p class="text-base sm:text-lg font-black text-qatar-maroon">الرؤية: متعلم ريادي لتنمية مستدامة.</p>
-            <p class="text-base sm:text-lg font-black text-slate-800">الرسالة: نرسي بيئة تعليمية شاملة ومبتكرة تعزز القيم والأخلاق وتؤهل المتعلم بمهارات عالية؛ لإعداد جيل واعٍ قادرٍ على بناء مجتمع متقدم واقتصاد مزدهر.</p>
-            <p class="text-sm sm:text-base font-extrabold text-slate-600 pt-1">
-                مدرسة الوجبة الابتدائية للبنين - قسم الدراسات الاجتماعية | إعداد الأستاذ/ <span class="text-qatar-maroon">سعيد معني بدوي</span> (منسق الدراسات الاجتماعية)
-            </p>
-        </div>
-    </footer>
+    <!-- نافذة إعلان بطل الأسبوع -->
+    <div id="winner-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-amber-200 relative max-h-[90vh] overflow-y-auto">
+            <button onclick="closeModal('winner-modal')" class="absolute top-4 left-4 text-slate-400 hover:text-slate-600 p-2 rounded-full hover:bg-slate-100 cursor-pointer" title="إغلاق والعودة">
+                <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
 
-    <!-- ========================================== -->
-    <!-- نافذة الشهادة التقديرية الأفقية (LANDSCAPE) -->
-    <!-- ========================================== -->
-    <div id="certificate-modal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
-        <div class="bg-white rounded-3xl max-w-5xl w-full p-4 sm:p-6 shadow-2xl space-y-4 my-auto">
-            <div class="flex items-center justify-between border-b pb-3 no-print">
-                <h3 class="font-black text-xl text-slate-900 flex items-center gap-2">
-                    <i class="fas fa-award text-amber-500 text-2xl"></i>
-                    <span>معاينة شهادة التفوق (وضع أفقي جاهز للطباعة)</span>
+            <div class="text-center space-y-4">
+                <div class="w-20 h-20 bg-amber-100 text-amber-500 rounded-full flex items-center justify-center mx-auto shadow-inner border-4 border-amber-200">
+                    <i data-lucide="crown" class="w-10 h-10"></i>
+                </div>
+                
+                <div>
+                    <span class="bg-amber-100 text-amber-800 text-xs font-extrabold px-3 py-1 rounded-full">نتائج نهاية الأسبوع</span>
+                    <h3 class="text-2xl sm:text-3xl font-black text-slate-800 mt-2">لوحة الشرف والتكريم</h3>
+                </div>
+
+                <div id="winner-highlight-box" class="bg-gradient-to-br from-amber-50 to-orange-50 border-2 border-amber-300 rounded-2xl p-5 my-4"></div>
+
+                <div class="text-right space-y-2">
+                    <h4 class="text-sm font-bold text-slate-500 mb-2">الترتيب الكامل وإصدار شهادات التقدير:</h4>
+                    <div id="modal-ranking-list" class="space-y-2"></div>
+                </div>
+
+                <div class="pt-4">
+                    <button onclick="closeModal('winner-modal')" class="w-full flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl shadow-md transition-colors cursor-pointer">
+                        <i data-lucide="home" class="w-5 h-5"></i>
+                        <span>العودة للصفحة الرئيسية</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة معاينة وطباعة شهادة التقدير -->
+    <div id="certificate-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[95vh] overflow-y-auto">
+            <div class="flex items-center justify-between no-print">
+                <h3 class="text-lg font-extrabold text-slate-800 flex items-center gap-2">
+                    <i data-lucide="award" class="w-5 h-5 text-amber-500"></i>
+                    <span>شهادة تقدير جاهزة للطباعة أو PDF</span>
                 </h3>
-                <button onclick="closeCertificateModal()" class="w-10 h-10 rounded-full bg-slate-100 hover:bg-red-100 text-slate-700 hover:text-red-600 flex items-center justify-center transition text-lg">
-                    <i class="fas fa-times"></i>
+                <button onclick="closeModal('certificate-modal')" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-full hover:bg-slate-100 cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
 
-            <!-- تصميم الشهادة الأفقية (Landscape) -->
-            <div id="certificate-printable" class="certificate-landscape-box border-[10px] border-double border-qatar-maroon bg-[#FDFBF7] p-6 sm:p-10 rounded-2xl text-center relative overflow-hidden shadow-inner">
-                <!-- إطارات وزخارف ذهبية في الزوايا الأربع -->
-                <div class="absolute top-3 right-3 w-20 h-20 border-t-4 border-r-4 border-qatar-gold rounded-tr-xl pointer-events-none"></div>
-                <div class="absolute top-3 left-3 w-20 h-20 border-t-4 border-l-4 border-qatar-gold rounded-tl-xl pointer-events-none"></div>
-                <div class="absolute bottom-3 right-3 w-20 h-20 border-b-4 border-r-4 border-qatar-gold rounded-br-xl pointer-events-none"></div>
-                <div class="absolute bottom-3 left-3 w-20 h-20 border-b-4 border-l-4 border-qatar-gold rounded-bl-xl pointer-events-none"></div>
-
-                <!-- ترويسة الشهادة -->
-                <div class="flex items-center justify-between border-b-2 border-qatar-maroon/20 pb-3 px-4">
-                    <div class="text-right space-y-0.5">
-                        <p class="text-sm sm:text-base font-black text-slate-700">دولة قطر</p>
-                        <p class="text-sm sm:text-base font-black text-qatar-maroon">وزارة التربية والتعليم والتعليم العالي</p>
-                    </div>
-                    <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-qatar-maroon text-white flex items-center justify-center text-2xl sm:text-3xl shadow-md border-2 border-qatar-gold">
-                        <i class="fas fa-award"></i>
-                    </div>
-                    <div class="text-left space-y-0.5">
-                        <p class="text-sm sm:text-base font-black text-qatar-maroon">مدرسة الوجبة الابتدائية للبنين</p>
-                        <p class="text-sm sm:text-base font-extrabold text-qatar-gold">قسم الدراسات الاجتماعية</p>
-                    </div>
+            <!-- منطقة الشهادة القابلة للطباعة -->
+            <div id="certificate-print-area" class="bg-gradient-to-br from-amber-50 via-white to-emerald-50 border-8 border-double border-amber-500 rounded-2xl p-8 sm:p-10 text-center flex flex-col items-center justify-center space-y-5 relative overflow-hidden">
+                <div class="w-16 h-16 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto border-2 border-amber-300 shrink-0">
+                    <i data-lucide="sparkles" class="w-9 h-9"></i>
                 </div>
-
-                <!-- جسم الشهادة -->
-                <div class="my-auto py-3 space-y-3">
-                    <div>
-                        <span class="inline-block bg-qatar-maroon text-white px-8 py-2 rounded-full text-2xl sm:text-4xl font-serif tracking-wide shadow-md border-2 border-qatar-gold">
-                            شهادة شكر وتفوق
-                        </span>
-                    </div>
-
-                    <p class="text-slate-800 text-base sm:text-xl font-extrabold pt-2">
-                        يسر قسم الدراسات الاجتماعية بمدرسة الوجبة الابتدائية للبنين أن يمنح هذه الشهادة للطالب المتميز:
-                    </p>
-
-                    <h2 id="cert-student-name" class="text-3xl sm:text-5xl font-black text-qatar-dark py-2 underline decoration-qatar-gold decoration-wavy underline-offset-8">
-                        اسم الطالب هنا
-                    </h2>
-
-                    <p class="text-slate-800 text-base sm:text-xl max-w-3xl mx-auto leading-relaxed font-extrabold">
-                        المقيد بالصف <strong id="cert-student-class" class="text-qatar-maroon text-xl sm:text-2xl">الخامس</strong>، وذلك تقديراً لتفوقه واجتيازه تدريبات كراسة الواجبات التفاعلية بنجاح وحصوله على مجموع <strong id="cert-student-points" class="text-amber-600 text-2xl sm:text-3xl">0</strong> نقطة.
-                    </p>
-                </div>
-
-                <!-- توقيع الشهادة -->
-                <div class="pt-3 border-t-2 border-qatar-maroon/20 grid grid-cols-3 gap-4 items-center text-sm sm:text-lg px-4">
+                <p class="text-emerald-800 font-bold text-sm sm:text-base">﴿ وَفِي ذَٰلِكَ فَلْيَتَنَافَسِ الْمُتَنَافِسُونَ ﴾</p>
+                <h2 class="text-3xl sm:text-4xl font-black text-amber-700 tracking-wide">شهادة شكر وتقدير</h2>
+                <p class="text-slate-600 text-base sm:text-lg">تسعد الأسرة بتقديم أسمى آيات التهنئة والتقدير للبطل/ة:</p>
+                <div id="cert-child-name" class="text-3xl sm:text-4xl font-black text-emerald-900 border-b-2 border-amber-400 inline-block px-8 pb-2">اسم الابن</div>
+                <p class="text-slate-700 text-base sm:text-lg leading-relaxed max-w-xl mx-auto">
+                    لحصوله على <strong id="cert-rank-label" class="text-amber-700">المركز الأول</strong> بمجموع
+                    <strong id="cert-score" class="text-emerald-700">0</strong> نقطة من <span id="cert-max-score">104</span>
+                    في مسابقة <strong class="text-emerald-800">"وفي ذلك فليتنافس المتنافسون"</strong> للمحافظة على الصلوات الخمس ومراجعة القرآن الكريم (<span id="cert-surah">المقرر</span>).
+                </p>
+                <div class="w-full max-w-xl pt-6 flex flex-row items-center justify-between text-sm text-slate-600 border-t border-amber-200 mt-4">
                     <div class="text-right">
-                        <p class="font-extrabold text-slate-500 text-xs sm:text-sm">إعداد منسق المادة</p>
-                        <p class="font-black text-slate-900">أ. سعيد معني بدوي</p>
-                    </div>
-                    <div class="text-center">
-                        <span class="inline-block px-4 py-1 rounded-full bg-qatar-light text-qatar-maroon border border-qatar-maroon/30 font-black text-xs sm:text-sm">
-                            العام الدراسي 2026 / 2027م
-                        </span>
+                        <span class="block text-xs text-slate-400">فترة المسابقة</span>
+                        <strong id="cert-date" class="text-slate-700">من 19 إلى 26 ديسمبر 2026</strong>
                     </div>
                     <div class="text-left">
-                        <p class="font-extrabold text-slate-500 text-xs sm:text-sm">تاريخ الإصدار</p>
-                        <p id="cert-date" class="font-black text-slate-900">2026م</p>
+                        <span class="block text-xs text-slate-400">توقيع ولي الأمر</span>
+                        <input id="cert-parent-signature-input"
+                               type="text"
+                               value="بابا سعيد"
+                               oninput="updateParentSignature(this.value)"
+                               aria-label="توقيع ولي الأمر"
+                               placeholder="اكتب اسم ولي الأمر"
+                               class="no-print text-left bg-transparent border-b border-dashed border-amber-400 focus:border-emerald-600 outline-none text-emerald-800 text-base font-extrabold w-44">
+                        <strong id="cert-parent-signature-print" class="hidden print:inline text-emerald-800 text-base font-extrabold">بابا سعيد</strong>
                     </div>
-                </div>
-
-                <!-- الرؤية والرسالة في الشهادة (عرض وطباعة) -->
-                <div class="pt-2 mt-1 border-t border-qatar-gold/40 text-center space-y-0.5 px-2">
-                    <p class="text-xs sm:text-sm font-black text-qatar-maroon leading-snug">
-                        الرؤية: متعلم ريادي لتنمية مستدامة.
-                    </p>
-                    <p class="text-xs sm:text-sm font-black text-slate-800 leading-snug">
-                        الرسالة: نرسي بيئة تعليمية شاملة ومبتكرة تعزز القيم والأخلاق وتؤهل المتعلم بمهارات عالية؛ لإعداد جيل واعٍ قادرٍ على بناء مجتمع متقدم واقتصاد مزدهر.
-                    </p>
                 </div>
             </div>
 
-            <div class="flex flex-wrap items-center justify-end gap-3 pt-2 no-print">
-                <button onclick="closeCertificateModal()" class="px-6 py-3 rounded-2xl border-2 border-slate-200 font-extrabold text-slate-700 hover:bg-slate-50 text-base">إغلاق</button>
-                <button onclick="window.print()" class="bg-qatar-maroon hover:bg-qatar-dark text-white px-7 py-3 rounded-2xl font-black shadow-lg flex items-center gap-2 text-base sm:text-lg">
-                    <i class="fas fa-print"></i>
-                    <span>طباعة الشهادة أفقياً / حفظ PDF</span>
+            <div class="flex flex-wrap items-center justify-center gap-3 pt-2 no-print">
+                <button onclick="window.print()" class="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold px-6 py-2.5 rounded-xl shadow-md cursor-pointer">
+                    <i data-lucide="printer" class="w-4 h-4"></i>
+                    <span>طباعة / حفظ كـ PDF</span>
+                </button>
+                <button onclick="closeModal('certificate-modal'); closeModal('winner-modal');" class="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-5 py-2.5 rounded-xl cursor-pointer">
+                    <i data-lucide="home" class="w-4 h-4"></i>
+                    <span>العودة للصفحة الرئيسية</span>
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- ========================================== -->
-    <!-- البرمجة وبيانات ملزمتي الخامس والسادس      -->
-    <!-- ========================================== -->
+    <!-- نافذة تعديل أسماء الأبناء والمقرر -->
+    <div id="settings-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                <h3 class="text-xl font-extrabold text-slate-800 flex items-center gap-2">
+                    <i data-lucide="users" class="w-6 h-6 text-emerald-600"></i>
+                    <span>بيانات الأبناء والمقرر الأسبوعي</span>
+                </h3>
+                <button onclick="closeModal('settings-modal')" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-full hover:bg-slate-100 cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="settings-form" onsubmit="saveSettings(event)" class="space-y-4 mt-4">
+                <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4">
+                    <label for="settings-parent-signature" class="block text-xs font-bold text-emerald-900 mb-1">اسم / توقيع ولي الأمر في شهادات التقدير</label>
+                    <input id="settings-parent-signature" type="text"
+                           placeholder="مثال: بابا سعيد / أم محمد"
+                           class="w-full px-3.5 py-2 rounded-xl border border-emerald-300 bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-sm font-bold text-slate-800">
+                </div>
+
+                <div id="settings-inputs-container" class="space-y-4"></div>
+
+                <button type="button" onclick="addChildInputRow()" class="w-full py-2.5 rounded-xl border-2 border-dashed border-emerald-300 text-emerald-700 hover:bg-emerald-50 font-bold text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer">
+                    <i data-lucide="user-plus" class="w-4 h-4"></i>
+                    <span>إضافة ابن / ابنة جديد</span>
+                </button>
+
+                <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('settings-modal')" class="px-5 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 font-bold cursor-pointer">إلغاء</button>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-md cursor-pointer">حفظ التعديلات</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- نافذة تأكيد تصفير الأسبوع -->
+    <div id="reset-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl text-center space-y-4">
+            <div class="w-16 h-16 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center mx-auto">
+                <i data-lucide="alert-triangle" class="w-8 h-8"></i>
+            </div>
+            <h3 class="text-xl font-extrabold text-slate-800">بدء أسبوع جديد؟</h3>
+            <p class="text-sm text-slate-600">سيتم أرشفة الأسبوع الحالي تلقائياً في سجل الأسابيع، ثم تصفير النقاط للبدء في الأسبوع التالي حسب التقويم.</p>
+            <div class="text-right">
+                <label class="block text-xs font-bold text-slate-600 mb-1">مسمى الأسبوع الجديد (حسب التقويم)</label>
+                <input id="next-week-label-input" type="text" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:border-emerald-500 outline-none text-sm font-medium" placeholder="مثال: من 26 ديسمبر إلى 2 يناير 2027">
+            </div>
+            <div class="flex items-center justify-center gap-3 pt-2">
+                <button onclick="closeModal('reset-modal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer">تراجع</button>
+                <button onclick="confirmResetWeek()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold shadow-md cursor-pointer">أرشف وابدأ أسبوع جديد</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة أرشيف الأسابيع السابقة -->
+    <div id="archive-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl relative max-h-[90vh] overflow-y-auto space-y-4">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                <h3 class="text-xl font-extrabold text-slate-800 flex items-center gap-2">
+                    <i data-lucide="archive" class="w-6 h-6 text-emerald-600"></i>
+                    <span>أرشيف الأسابيع السابقة</span>
+                </h3>
+                <button onclick="closeModal('archive-modal')" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-full hover:bg-slate-100 cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div id="archive-list" class="space-y-3"></div>
+        </div>
+    </div>
+
+    <!-- نافذة إدارة الأعمال (إضافة / فتح / قفل / نقاط) -->
+    <div id="tasks-manager-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-3xl max-w-3xl w-full p-6 sm:p-8 shadow-2xl relative max-h-[90vh] overflow-y-auto space-y-5">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                <div>
+                    <h3 class="text-xl font-extrabold text-slate-800 flex items-center gap-2">
+                        <i data-lucide="sliders-horizontal" class="w-6 h-6 text-emerald-600"></i>
+                        <span>إدارة الأعمال (إضافة • فتح / قفل حسب الوضع)</span>
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-1">يمكنك إضافة أعمال جديدة، تغيير النقاط، أو قفل/فتح أي عمل يدوياً أو ربطه بأيام الدراسة/رمضان.</p>
+                </div>
+                <button onclick="closeModal('tasks-manager-modal')" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-full hover:bg-slate-100 cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- نموذج إضافة عمل جديد -->
+            <form onsubmit="addCustomTask(event)" class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                <div class="sm:col-span-5">
+                    <label class="block text-xs font-bold text-emerald-900 mb-1">اسم العمل الجديد</label>
+                    <input id="new-task-label" type="text" required placeholder="مثال: صلاة الجماعة / قراءة حديث"
+                           class="w-full px-3 py-2 rounded-xl border border-emerald-300 bg-white text-sm outline-none focus:border-emerald-600">
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold text-emerald-900 mb-1">النقاط</label>
+                    <input id="new-task-points" type="number" min="1" max="10" value="1" required
+                           class="w-full px-3 py-2 rounded-xl border border-emerald-300 bg-white text-sm outline-none focus:border-emerald-600">
+                </div>
+                <div class="sm:col-span-3">
+                    <label class="block text-xs font-bold text-emerald-900 mb-1">الوضع الافتراضي</label>
+                    <select id="new-task-mode" class="w-full px-3 py-2 rounded-xl border border-emerald-300 bg-white text-sm outline-none focus:border-emerald-600 cursor-pointer">
+                        <option value="all_days">مفتوح كل الأيام</option>
+                        <option value="school_days">أيام الدراسة فقط (يُقفل في الإجازات)</option>
+                        <option value="ramadan_only">رمضان فقط</option>
+                        <option value="locked">مقفل حالياً</option>
+                    </select>
+                </div>
+                <div class="sm:col-span-2">
+                    <button type="submit" class="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm cursor-pointer">
+                        + إضافة
+                    </button>
+                </div>
+            </form>
+
+            <!-- قائمة الأعمال الحالية -->
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3">
+                <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-700">
+                    <i data-lucide="user-check" class="w-4 h-4 text-emerald-600"></i>
+                    <span>التحكم الفردي (فتح / قفل لطفل محدد):</span>
+                </div>
+                <select id="tasks-manager-child-select" onchange="renderTasksManagerList()"
+                        class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-bold text-emerald-900 outline-none cursor-pointer"></select>
+            </div>
+
+            <div id="tasks-manager-list" class="space-y-2.5"></div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
+                <button type="button" onclick="resetTasksToDefault()" class="px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs sm:text-sm cursor-pointer">
+                    استعادة الأعمال الافتراضية
+                </button>
+                <button type="button" onclick="closeModal('tasks-manager-modal')" class="px-6 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm cursor-pointer">
+                    تم
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- إشعار Toast -->
+    <div id="toast" class="fixed bottom-5 left-5 bg-slate-800 text-white px-5 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 transform translate-y-24 opacity-0 transition-all duration-300 z-50 text-sm font-medium no-print">
+        <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400"></i>
+        <span id="toast-message">تم الحفظ بنجاح</span>
+    </div>
+
     <script>
-        // 1. بيانات ملزمة الصف الخامس (11 ورقة عمل كاملة)
-        const grade5Data = [
-            {
-                id: 1,
-                unit: "الوحدة الثالثة: المجتمع القطري",
-                title: "ورقة عمل (1): العمل التطوعي ج1",
-                objective: [
-                    { q: "«الجهد الذي يبذله الإنسان تجاه المجتمع بدون مقابل مادي» يُقصد به:", options: ["التسامح", "الكرامة", "المواطنة", "العمل التطوعي"], correct: 3 },
-                    { q: "يُعد من أهمية العمل التطوعي تقوية الروابط:", options: ["الثقافية", "السياسية", "الاجتماعية", "الاقتصادية"], correct: 2 },
-                    { q: "يُعد من أهمية العمل التطوعي تشجيع الفرد على:", options: ["النجاح", "الإبداع", "التعلم المستمر", "البذل والعطاء"], correct: 3 },
-                    { q: "يُعد من أهمية العمل التطوعي استغلال:", options: ["الفرص", "أوقات الفراغ", "الموارد المتاحة", "المواهب الفردية"], correct: 1 }
-                ],
-                essay: [
-                    {
-                        q: "وضح أهمية العمل التطوعي في المجتمع.",
-                        options: [
-                            "أ. تشجيع الفرد على البذل والعطاء  |  ب. تقوية الروابط الاجتماعية  |  ج. استغلال أوقات الفراغ.",
-                            "أ. زيادة الدخل المادي للفرد  |  ب. السفر خارج البلاد  |  ج. الحصول على وظيفة حكومية.",
-                            "أ. التنافس التجاري  |  ب. بناء المصانع الكبرى  |  ج. استخراج النفط والغاز."
-                        ],
-                        correct: 0,
-                        modelAnswer: ["تشجيع الفرد على البذل والعطاء.", "تقوية الروابط الاجتماعية.", "استغلال أوقات الفراغ."]
-                    }
-                ]
-            },
-            {
-                id: 2,
-                unit: "الوحدة الثالثة: المجتمع القطري",
-                title: "ورقة عمل (2): العمل التطوعي ج2",
-                objective: [
-                    { q: "«عمل أو أسلوب اجتماعي يمارسه الفرد من تلقاء نفسه وبرغبة صادقة منه» يُقصد به:", options: ["العمل التطوعي الفردي", "العمل التطوعي الجماعي", "العمل التطوعي الثلاثي", "العمل التطوعي الثنائي"], correct: 0 },
-                    { q: "أي مما يلي يُعد من أهدافها المساهمة في توفير الإسعافات العاجلة لضحايا الحوادث والكوارث داخل وخارج قطر؟", options: ["مركز أصدقاء البيئة", "مركز قطر للعمل التطوعي", "مؤسسة إحسان لرعاية المسنين", "جمعية الهلال الأحمر القطري"], correct: 3 },
-                    { q: "يُعد من أشكال العمل التطوعي الفردي:", options: ["حماية التراث", "حملات النظافة", "زيارة المرضى", "الانضمام للمؤسسات التطوعية"], correct: 2 },
-                    { q: "يُعد من أهدافه حث الشباب على المشاركة في الحفاظ على البيئة كواجب وطني:", options: ["مركز أصدقاء البيئة", "مركز قطر للعمل التطوعي", "مؤسسة إحسان لرعاية المسنين", "جمعية الهلال الأحمر القطري"], correct: 0 }
-                ],
-                essay: [
-                    {
-                        q: "اذكر أشكال العمل التطوعي.",
-                        options: [
-                            "أ. العمل التطوعي الفردي   |   ب. العمل التطوعي الجماعي.",
-                            "أ. العمل الزراعي   |   ب. العمل الصناعي.",
-                            "أ. التطوع الداخلي   |   ب. التطوع التجاري."
-                        ],
-                        correct: 0,
-                        modelAnswer: ["العمل التطوعي الفردي.", "العمل التطوعي الجماعي."]
-                    },
-                    {
-                        q: "عدد أهم المؤسسات التطوعية في دولة قطر.",
-                        options: [
-                            "أ. مركز قطر للعمل التطوعي  |  ب. مركز أصدقاء البيئة  |  ج. جمعية الهلال الأحمر القطري.",
-                            "أ. منظمة الأوبك  |  ب. جامعة الدول العربية  |  ج. مجلس التعاون الخليجي.",
-                            "أ. وزارة التجارة  |  ب. هيئة الأشغال العامة  |  ج. المؤسسة العامة للكهرباء."
-                        ],
-                        correct: 0,
-                        modelAnswer: ["مركز قطر للعمل التطوعي.", "مركز أصدقاء البيئة.", "جمعية الهلال الأحمر القطري."]
-                    }
-                ]
-            },
-            {
-                id: 3,
-                unit: "الوحدة الرابعة: السكان في شبه الجزيرة العربية",
-                title: "ورقة عمل (3): النمو السكاني وتركيبه ج1",
-                chartType: "g5_barPopulation",
-                objective: [
-                    { q: "«مقدار الزيادة الطبيعية وغير الطبيعية التي تطرأ على عدد السكان في فترة زمنية معينة» يُقصد به:", options: ["الهجرة الداخلية", "الزيادة الطبيعية", "النمو السكاني", "التوزيع السكاني"], correct: 2 },
-                    { q: "أكثر دول شبه الجزيرة العربية سكاناً لعام 2019م:", options: ["قطر", "اليمن", "الكويت", "السعودية"], correct: 3 },
-                    { q: "أقل دول شبه الجزيرة العربية سكاناً لعام 2019م:", options: ["قطر", "اليمن", "البحرين", "السعودية"], correct: 2 },
-                    { q: "«الفرق بين عدد المواليد وعدد الوفيات» يُقصد به:", options: ["الهجرة الداخلية", "الزيادة الطبيعية", "النمو السكاني", "التوزيع السكاني"], correct: 1 }
-                ],
-                essay: [
-                    {
-                        q: "ما أسباب زيادة عدد السكان في دول شبه الجزيرة العربية؟",
-                        options: [
-                            "أ. ظهور النفط والغاز  |  ب. النهضة الاقتصادية الكبرى  |  ج. استقدام العمالة الوافدة.",
-                            "أ. قلة الأمطار  |  ب. انتشار الصحاري  |  ج. هجرة السكان للخارج.",
-                            "أ. الاعتماد على الرعي فقط  |  ب. انخفاض مستوى المعيشة  |  ج. الحروب القديمة."
-                        ],
-                        correct: 0,
-                        modelAnswer: ["ظهور النفط والغاز.", "النهضة الاقتصادية الكبرى.", "العمالة الوافدة."]
-                    },
-                    {
-                        q: "تأمل الشكل البياني (تطور عدد سكان شبه الجزيرة العربية)، ثم اختر الإجابة النموذجية الكاملة:",
-                        options: [
-                            "أ. عدد السكان عام 1980م: 22 مليون نسمة  |  ب. عام 2019م: 86.8 مليون نسمة  |  ج. السكان في: زيادة مستمرة.",
-                            "أ. عدد السكان عام 1980م: 80 مليون نسمة  |  ب. عام 2019م: 22 مليون نسمة  |  ج. السكان في: نقصان.",
-                            "أ. عدد السكان عام 1980م: 35 مليون نسمة  |  ب. عام 2019م: 46.9 مليون نسمة  |  ج. السكان في: ثبات."
-                        ],
-                        correct: 0,
-                        modelAnswer: ["عدد سكان شبه الجزيرة العربية عام 1980م: 22 مليون نسمة.", "عدد سكان شبه الجزيرة العربية عام 2019م: 86.8 مليون نسمة.", "من خلال الشكل البياني: عدد السكان في زيادة."]
-                    }
-                ]
-            },
-            {
-                id: 4,
-                unit: "الوحدة الرابعة: السكان في شبه الجزيرة العربية",
-                title: "ورقة عمل (4): النمو السكاني وتركيبه ج2",
-                chartType: "g5_pieAge",
-                objective: [
-                    { q: "أكثر دول شبه الجزيرة العربية في معدل المواليد والوفيات:", options: ["اليمن", "الإمارات", "البحرين", "السعودية"], correct: 0 },
-                    { q: "تشهد معظم دول شبه الجزيرة العربية انخفاضاً في معدلات الوفيات بسبب التقدم:", options: ["الفني", "الطبي", "الزراعي", "الصناعي"], correct: 1 },
-                    { q: "«انتقال السكان من منطقة لأخرى داخل الدولة أو من دولة لأخرى» يُقصد بها:", options: ["الهجرة", "الزيادة الطبيعية", "النمو السكاني", "التوزيع السكاني"], correct: 0 },
-                    { q: "«تصنيف السكان حسب فئات العمر» يُقصد به التركيب:", options: ["النوعي", "العمري", "الاقتصادي", "الجيولوجي"], correct: 1 }
-                ],
-                essay: [
-                    {
-                        q: "ما أنواع التركيب السكاني؟",
-                        options: [
-                            "أ. التركيب النوعي   |   ب. التركيب العمري.",
-                            "أ. التركيب الجيولوجي   |   ب. التركيب المناخي.",
-                            "أ. الزيادة الطبيعية   |   ب. الهجرة الخارجية."
-                        ],
-                        correct: 0,
-                        modelAnswer: ["التركيب النوعي (ذكور وإناث).", "التركيب العمري (صغار السن، الشباب، كبار السن)."]
-                    },
-                    {
-                        q: "تأمل الشكل البياني (التركيب العمري في شبه الجزيرة العربية)، ثم اختر الإجابة النموذجية:",
-                        options: [
-                            "أ. الفئة الأكثر: الشباب (75.1%)  |  ب. الفئة الأقل: كبار السن (2.2%)  |  ج. الفئة التي تبلغ 22.7%: صغار السن.",
-                            "أ. الفئة الأكثر: كبار السن  |  ب. الفئة الأقل: الشباب  |  ج. الفئة التي تبلغ 22.7%: كبار السن.",
-                            "أ. الفئة الأكثر: صغار السن  |  ب. الفئة الأقل: الشباب  |  ج. الفئة التي تبلغ 22.7%: الشباب."
-                        ],
-                        correct: 0,
-                        modelAnswer: ["الفئة العمرية الأكثر في شبه الجزيرة العربية: الشباب (من 15 - 65 سنة).", "الفئة العمرية الأقل في شبه الجزيرة العربية: كبار السن (أكبر من 65 سنة).", "الفئة العمرية التي تبلغ نسبتها 22.7%: صغار السن (أقل من 15 سنة)."]
-                    }
-                ]
-            },
-            {
-                id: 5,
-                unit: "الوحدة الرابعة: السكان في شبه الجزيرة العربية",
-                title: "ورقة عمل (5): النمو السكاني وتركيبه ج3",
-                objective: [
-                    { q: "«تصنيف السكان حسب النوع إلى ذكور وإناث» يُقصد به التركيب:", options: ["النوعي", "العمري", "الاقتصادي", "الجيولوجي"], correct: 0 },
-                    { q: "تشهد دول شبه الجزيرة العربية ارتفاعاً في نسبة:", options: ["الإناث", "الذكور", "كبار السن", "صغار السن"], correct: 1 },
-                    { q: "تبلغ نسبة الإناث في شبه الجزيرة العربية حوالي:", options: ["10%", "20%", "30%", "40%"], correct: 3 },
-                    { q: "تبلغ نسبة الذكور في شبه الجزيرة العربية حوالي:", options: ["20%", "40%", "60%", "80%"], correct: 2 }
-                ],
-                essay: [
-                    {
-                        q: "بم تفسر: انخفاض نسبة الذكور في اليمن؟",
-                        options: [
-                            "أ. الهجرة إلى الخارج للعمل   |   ب. الحروب.",
-                            "أ. قلة المواليد الذكور   |   ب. ارتفاع مستوى المعيشة.",
-                            "أ. التقدم الطبي   |   ب. كثرة الأمطار."
-                        ],
-                        correct: 0,
-                        modelAnswer: ["بسبب الهجرة (للبحث عن فرص عمل).", "بسبب الحروب."]
-                    },
-                    {
-                        q: "ما القطاعات التي تعمل بها العمالة الوافدة إلى شبه الجزيرة العربية؟",
-                        options: [
-                            "أ. الزراعة  |  ب. الرعي  |  ج. صيد الأسماك والإنشاء والتعمير.",
-                            "أ. الفضاء والطيران  |  ب. صناعة السفن النووية  |  ج. التعدين القطبي.",
-                            "أ. التعليم الجامعي فقط  |  ب. السياحة الجليدية  |  ج. قطع الأخشاب."
-                        ],
-                        correct: 0,
-                        modelAnswer: ["الزراعة.", "الرعي.", "صيد الأسماك - الإنشاء والتعمير."]
-                    }
-                ]
-            },
-            {
-                id: 6,
-                unit: "الوحدة الرابعة: السكان في شبه الجزيرة العربية",
-                title: "ورقة عمل (6): التوزيع السكاني في شبه الجزيرة العربية",
-                objective: [
-                    { q: "يتركز السكان في المنطقة الوسطى في شبه الجزيرة العربية حيث العاصمة:", options: ["الدوحة", "المنامة", "صنعاء", "الرياض"], correct: 3 },
-                    { q: "تعد من المدن المقدسة التي يتركز بها السكان في شبه الجزيرة العربية:", options: ["مكة المكرمة", "المنامة", "الرياض", "صنعاء"], correct: 0 },
-                    { q: "يُعد من موانئ تصدير النفط التي يتركز بها السكان في دولة قطر:", options: ["الجبيل", "الأحمدي", "مسيعيد", "صلالة"], correct: 2 },
-                    { q: "تعد من المناطق الخالية من السكان في شبه الجزيرة العربية:", options: ["جبال اليمن", "صحراء الربع الخالي", "إقليم الباطنة والجبل الأخضر", "غرب وجنوب غرب شبه الجزيرة"], correct: 1 }
-                ],
-                essay: [
-                    {
-                        q: "لماذا يتركز السكان في إقليم سهل الباطنة والجبل الأخضر بسلطنة عُمان؟",
-                        options: [
-                            "أ. خصوبة التربة  |  ب. اعتدال المناخ  |  ج. وفرة المياه.",
-                            "أ. وجود حقول النفط  |  ب. كثرة الصحاري الرملية  |  ج. شدة الحرارة.",
-                            "أ. القرب من الموانئ الصناعية  |  ب. وجود الأنهار الكبرى  |  ج. قلة السكان."
-                        ],
-                        correct: 0,
-                        modelAnswer: ["خصوبة التربة.", "اعتدال المناخ.", "وفرة المياه."]
-                    },
-                    {
-                        q: "عدد أشهر المناطق الصحراوية التي يندر فيها السكان في شبه الجزيرة العربية.",
-                        options: [
-                            "أ. صحراء النفود  |  ب. صحراء الربع الخالي  |  ج. صحراء الدهناء.",
-                            "أ. سهل الباطنة  |  ب. جبال عسير  |  ج. ساحل الخليج العربي.",
-                            "أ. مدينة الرياض  |  ب. مدينة الدوحة  |  ج. مدينة مكة المكرمة."
-                        ],
-                        correct: 0,
-                        modelAnswer: ["صحراء النفود.", "صحراء الربع الخالي.", "صحراء الدهناء."]
-                    }
-                ]
-            },
-            {
-                id: 7,
-                unit: "الوحدة الخامسة: تاريخ العرب قبل الإسلام",
-                title: "ورقة عمل (7): العرب قبل الإسلام ج1",
-                objective: [
-                    { q: "«سكان شبه الجزيرة العربية الذين يتحدثون اللغة العربية» يُقصد بهم:", options: ["العرب", "العجم", "الفرس", "الروم"], correct: 0 },
-                    { q: "«العرب الذين أبادهم الله؛ فانقطع وجودهم» يُقصد بهم:", options: ["العرب الباقية", "العرب البائدة", "العرب العاربة", "العرب المستعربة"], correct: 1 },
-                    { q: "«العرب الذين كُتب لهم البقاء والاستمرار» يُقصد بهم:", options: ["العرب الباقية", "العرب البائدة", "العرب العاربة", "العرب المستعربة"], correct: 0 },
-                    { q: "أي مما يلي يُعد من أقوام العرب البائدة؟", options: ["عاد", "قريش", "حمير", "كهلان"], correct: 0 }
-                ],
-                essay: [
-                    {
-                        q: "ما أشهر أقوام العرب البائدة؟",
-                        options: [
-                            "أ. عاد وطسم  |  ب. ثمود وجديس  |  ج. أصحاب الأيكة.",
-                            "أ. قريش وتميم  |  ب. الأوس والخزرج  |  ج. بكر وتغلب.",
-                            "أ. حمير وكهلان  |  ب. ثقيف وهوازن  |  ج. بنو هاشم."
-                        ],
-                        correct: 0,
-                        modelAnswer: ["عاد - طسم.", "ثمود - جديس.", "أصحاب الأيكة."]
-                    },
-                    {
-                        q: "ما أقسام العرب الرئيسية؟",
-                        options: [
-                            "أ. العرب البائدة   |   ب. العرب الباقية.",
-                            "أ. عرب الشرق   |   ب. عرب الغرب.",
-                            "أ. سكان المدن   |   ب. سكان الجبال."
-                        ],
-                        correct: 0,
-                        modelAnswer: ["العرب البائدة.", "العرب الباقية."]
-                    }
-                ]
-            },
-            {
-                id: 8,
-                unit: "الوحدة الخامسة: تاريخ العرب قبل الإسلام",
-                title: "ورقة عمل (8): العرب قبل الإسلام ج2",
-                objective: [
-                    { q: "ينتسب العرب القحطانيون إلى:", options: ["عدنان", "قصي بن كلاب", "نبي الله إسماعيل", "يعرب بن قحطان"], correct: 3 },
-                    { q: "العرب العدنانيون من نسل نبي الله:", options: ["نوح عليه السلام", "موسى عليه السلام", "عيسى عليه السلام", "إسماعيل عليه السلام"], correct: 3 },
-                    { q: "ينتسب نبي الله محمد - عليه الصلاة والسلام - إلى قبيلة:", options: ["بكر", "قريش", "تميم", "كهلان"], correct: 1 },
-                    { q: "أُطلق على العدنانيين اسم عرب:", options: ["الشرق", "الغرب", "الشمال", "الجنوب"], correct: 2 }
-                ],
-                essay: [
-                    {
-                        q: "ما سبب هجرة القبائل القحطانية من اليمن إلى الوسط والشمال؟",
-                        options: [
-                            "أ. تصدع وانهيار سد مأرب   |   ب. سوء الأحوال الاقتصادية.",
-                            "أ. البحث عن النفط   |   ب. انتشار الثلوج في اليمن.",
-                            "أ. بناء المدن الساحلية   |   ب. التجارة البحرية مع الهند."
-                        ],
-                        correct: 0,
-                        modelAnswer: ["تصدع سد مأرب.", "سوء الأحوال الاقتصادية."]
-                    },
-                    {
-                        q: "ما أقسام العرب الباقية؟",
-                        options: [
-                            "أ. العرب العاربة (القحطانيون)   |   ب. العرب المستعربة (العدنانيون).",
-                            "أ. عاد   |   ب. ثمود.",
-                            "أ. الفرس   |   ب. الروم."
-                        ],
-                        correct: 0,
-                        modelAnswer: ["العرب العاربة (القحطانيون).", "العرب المستعربة (العدنانيون)."]
-                    }
-                ]
-            },
-            {
-                id: 9,
-                unit: "الوحدة الخامسة: تاريخ العرب قبل الإسلام",
-                title: "ورقة عمل (9 & 10): مظاهر حياة العرب (السياسية والاقتصادية)",
-                objective: [
-                    { q: "«جماعة من الناس ينتمون إلى أصل واحد، تربطهم رابطة الدم والنَّسَب» يُقصد بهم:", options: ["القبيلة", "الجماعة", "الطائفة", "الكيان"], correct: 0 },
-                    { q: "من الذي يرأس القبيلة عند العرب قبل الإسلام؟", options: ["أمير", "وزير", "شيخ القبيلة", "رئيس"], correct: 2 },
-                    { q: "الحرفة السائدة لسكان البادية في شبه الجزيرة العربية:", options: ["الرعي", "الزراعة", "التجارة", "الصناعة"], correct: 0 },
-                    { q: "شهدت أرض العرب رحلات تجارية عديدة، أهمها:", options: ["رحلة الصيف فقط", "رحلة الشتاء فقط", "رحلتا الشتاء والصيف", "الرحلات البحرية للهند فقط"], correct: 2 }
-                ],
-                essay: [
-                    {
-                        q: "على أي شيء تتوقف قوة القبيلة عند العرب قبل الإسلام؟",
-                        options: [
-                            "أ. عدد أفرادها   |   ب. مواردها المعيشية.",
-                            "أ. عدد السفن التي تمتلكها   |   ب. مساحة القصور.",
-                            "أ. قربها من البحار   |   ب. كثرة المصانع."
-                        ],
-                        correct: 0,
-                        modelAnswer: ["عدد أفرادها.", "مواردها المعيشية."]
-                    },
-                    {
-                        q: "اذكر أشهر الصناعات عند العرب قبل الإسلام.",
-                        options: [
-                            "أ. الحلي والمجوهرات  |  ب. الأسلحة والدروع  |  ج. العطور والأثاث والأواني.",
-                            "أ. السيارات والطائرات  |  ب. السفن البخارية  |  ج. الأجهزة الإلكترونية.",
-                            "أ. تكرير البترول  |  ب. صناعة الورق الحديث  |  ج. الزجاج الملون."
-                        ],
-                        correct: 0,
-                        modelAnswer: ["الحلي والمجوهرات.", "الأسلحة - الدروع.", "العطور - الأثاث - الأواني."]
-                    }
-                ]
-            },
-            {
-                id: 10,
-                unit: "الوحدة الخامسة: تاريخ العرب قبل الإسلام",
-                title: "ورقة عمل (11 & 12): الحياة الاجتماعية والدينية والعلمية",
-                objective: [
-                    { q: "كان البدو يسكنون البادية، ويعيشون في:", options: ["الخيام", "المدن", "الفنادق", "بيوت من الطين"], correct: 0 },
-                    { q: "يُعد من أشهر شعراء العرب قبل الإسلام:", options: ["جرير", "عنترة بن شداد", "أبو الطيب المتنبي", "جلال الدين الرومي"], correct: 1 },
-                    { q: "«علم يتعلّق بالظاهرات الجوية من سحب وأمطار، وحر وبرد» يُقصد به علم:", options: ["الطب", "الفلك", "الأنواء", "الأثر"], correct: 2 },
-                    { q: "«عبادة الله على دين سيدنا إبراهيم عليه السلام» يُقصد بها:", options: ["الحنيفية", "الإسلام", "اليهودية", "النصرانية"], correct: 0 }
-                ],
-                essay: [
-                    {
-                        q: "قارن بين العادات الحسنة والعادات السيئة عند العرب قبل الإسلام.",
-                        options: [
-                            "الحسنة: (كرم الضيافة، إغاثة الملهوف، الوفاء بالعهد)  |  السيئة: (العصبية للقبيلة، قطع الطرق، وأد البنات).",
-                            "الحسنة: (وأد البنات وقطع الطرق)  |  السيئة: (كرم الضيافة والوفاء بالعهد).",
-                            "الحسنة: (التجارة والزراعة)  |  السيئة: (الرعي والصناعة)."
-                        ],
-                        correct: 0,
-                        modelAnswer: ["العادات الحسنة: كرم الضيافة - إغاثة الملهوف - الوفاء بالعهد.", "العادات السيئة: العصبية للقبيلة - قطع الطرق - وأد البنات."]
-                    },
-                    {
-                        q: "ما أثر الإسلام على الحياة الاجتماعية عند العرب؟",
-                        options: [
-                            "أ. أقر مبدأ المساواة الاجتماعية  |  ب. شجع العادات الحسنة وحارب السيئة  |  ج. أعطى المرأة حقوقها كاملة.",
-                            "أ. شجع العصبية القبلية  |  ب. منع التجارة والسفر  |  ج. ألغى حقوق المرأة.",
-                            "أ. أهمل العلم والعلماء  |  ب. شجع على التفاخر بالأنساب فقط."
-                        ],
-                        correct: 0,
-                        modelAnswer: ["أقر مبدأ المساواة الاجتماعية.", "شجع العادات الحسنة وحارب العادات السيئة.", "أعطى المرأة حقوقها كاملة."]
-                    }
-                ]
-            },
-            {
-                id: 11,
-                unit: "الوحدة السادسة: قيمي وأخلاقي",
-                title: "ورقة عمل (14): الكرامة الإنسانية",
-                objective: [
-                    { q: "«احترام حقوق الإنسان بغض النظر عن جنسه ودينه أو لغته أو أصله» يُقصد به:", options: ["التسامح", "الاختلاف", "المواطنة", "الكرامة الإنسانية"], correct: 3 },
-                    { q: "مادة في الدستور القطري تنص على أن «الحرية الشخصية مكفولة»:", options: ["المادة 36", "المادة 46", "المادة 56", "المادة 66"], correct: 0 },
-                    { q: "أي مما يلي يُعد من صور الكرامة الإنسانية في الدستور القطري؟", options: ["منح المرأة حقوقها", "حماية الأموال والأعراض", "تحرير الإنسان من العبودية لغير الله", "عدم إكراه غير المسلمين على الدخول في الإسلام"], correct: 1 },
-                    { q: "أي مما يلي يُعد أيضاً من صور الكرامة الإنسانية في الدستور القطري؟", options: ["منح المرأة حقوقها", "الحرية الشخصية مكفولة للجميع", "تحرير الإنسان من العبودية لغير الله", "عدم إكراه غير المسلمين على الدخول في الإسلام"], correct: 1 }
-                ],
-                essay: [
-                    {
-                        q: "عدد صور الكرامة الإنسانية في الإسلام.",
-                        options: [
-                            "أ. تحرير الإنسان من العبودية لغير الله  |  ب. المساواة في الحقوق والواجبات  |  ج. منح المرأة حقوقها وعدم إكراه غير المسلمين على اعتناق الإسلام.",
-                            "أ. التمييز بين الناس حسب اللون  |  ب. حرمان المرأة من الميراث  |  ج. إجبار الناس على دين معين.",
-                            "أ. التفاخر بالمال والجاه  |  ب. السيطرة على حقوق الضعفاء."
-                        ],
-                        correct: 0,
-                        modelAnswer: ["تحرير الإنسان من العبودية لغير الله.", "المساواة في الحقوق والواجبات.", "منح المرأة حقوقها - عدم إكراه غير المسلمين على اعتناق الإسلام."]
-                    }
-                ]
-            }
+        const STORAGE_KEY = 'quran_prayer_tracker_state_v2';
+        const DAYS = ['السبت', 'الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
+        const QURAN_OPTIONS = [
+            'ربع صفحة', 'صفحتان', '3 صفحات', '4 صفحات', '5 صفحات', '6 صفحات', '7 صفحات', '8 صفحات',
+            '9 صفحات', '10 صفحات', '11 صفحة', '12 صفحة', '13 صفحة', '14 صفحة', '15 صفحة', '16 صفحة',
+            '17 صفحة', '18 صفحة', '19 صفحة', '20 صفحة', 'ربع جزء', 'نص جزء', 'جزء إلا ربع', 'جزء', 'أخرى'
+        ];
+        const DEFAULT_TASKS = [
+            { id: 'fajr', label: 'الفجر', points: 1, mode: 'all_days', isCustom: false },
+            { id: 'dhuhr', label: 'الظهر', points: 1, mode: 'all_days', isCustom: false },
+            { id: 'asr', label: 'العصر', points: 1, mode: 'all_days', isCustom: false },
+            { id: 'maghrib', label: 'المغرب', points: 1, mode: 'all_days', isCustom: false },
+            { id: 'isha', label: 'العشاء', points: 1, mode: 'all_days', isCustom: false },
+            { id: 'quran', label: 'مراجعة القرآن', points: 2, mode: 'all_days', isCustom: false },
+            { id: 'rawatib', label: 'الرواتب', points: 1, mode: 'all_days', isCustom: false },
+            { id: 'duha', label: 'الضحى', points: 1, mode: 'all_days', isCustom: false },
+            { id: 'qiyam', label: 'قيام الليل', points: 2, mode: 'all_days', isCustom: false },
+            { id: 'study', label: 'المذاكرة', points: 2, mode: 'school_days', schoolDaysOnly: true, isCustom: false },
+            { id: 'helpMom', label: 'مساعدة الأم', points: 1, mode: 'all_days', isCustom: false },
+            { id: 'morningAdhkar', label: 'أذكار الصباح', points: 1, mode: 'all_days', isCustom: false },
+            { id: 'eveningAdhkar', label: 'أذكار المساء', points: 1, mode: 'all_days', isCustom: false },
+            { id: 'istighfar', label: 'استغفار 100', points: 1, mode: 'all_days', isCustom: false },
+            { id: 'salawat', label: 'صلاة ع النبي 50', points: 1, mode: 'all_days', isCustom: false },
+            { id: 'fastMon', label: 'صيام الإثنين', points: 3, mode: 'weekdays_or_ramadan', allowedDays: [2], ramadanAllDays: true, isCustom: false },
+            { id: 'fastThu', label: 'صيام الخميس', points: 3, mode: 'weekdays_or_ramadan', allowedDays: [5], ramadanAllDays: true, isCustom: false }
+        ];
+        let TASKS = DEFAULT_TASKS.map(t => ({ ...t }));
+
+        // فترات الإجازات المدرسية والرسمية في قطر (YYYY-MM-DD) - لا تُطلب فيها المذاكرة
+        const QATAR_HOLIDAY_RANGES = [
+            { name: 'إجازة منتصف العام الدراسي (قطر)', start: '2026-12-19', end: '2027-01-03', isEid: false },
+            { name: 'إجازة عيد الفطر المبارك (قطر)', start: '2027-03-07', end: '2027-03-16', isEid: true },
+            { name: 'إجازة الربيع (قطر)', start: '2027-03-28', end: '2027-04-10', isEid: false },
+            { name: 'إجازة عيد الأضحى المبارك (قطر)', start: '2027-05-16', end: '2027-05-24', isEid: true },
+            { name: 'إجازة نهاية العام الدراسي (قطر)', start: '2027-06-24', end: '2027-08-29', isEid: false }
+        ];
+        const QATAR_OFFICIAL_HOLIDAYS = new Set([
+            '2026-12-18', // اليوم الوطني لدولة قطر
+            '2027-02-09', // اليوم الرياضي للدولة (الثلاثاء الثاني من فبراير 2027)
+            '2027-02-10', // تأكيد إضافي لليوم الرياضي
+            '2027-09-03', // اليوم الوطني لدولة قطر
+            '2027-12-18'  // اليوم الوطني لدولة قطر
+        ]);
+        // نطاق شهر رمضان المبارك (تقديري ويمكن تعديله حسب الرؤية الرسمية)
+        const RAMADAN_RANGES = [
+            { start: '2027-02-07', end: '2027-03-09' }
         ];
 
-        // 2. بيانات ملزمة الصف السادس (11 ورقة عمل كاملة مستخرجة من الملف المرفق)
-        const grade6Data = [
-            {
-                id: 1,
-                unit: "الوحدة الثالثة: الثقافة والهوية",
-                title: "ورقة عمل (1): المؤسسات الثقافية في دولة قطر ج1",
-                objective: [
-                    { q: "تأسست وزارة الثقافة في دولة قطر عام:", options: ["2019م", "2020م", "2021م", "2022م"], correct: 2 },
-                    { q: "أي الآتي يُعد من أهداف الحي الثقافي (كتارا)؟", options: ["رعاية شؤون الثقافة", "إتاحة كافة المصادر", "توفير مصادر إلكترونية", "تعريف الزوار بالثقافات"], correct: 3 },
-                    { q: "أنشئت وزارة الثقافة في عهد سمو الشيخ:", options: ["تميم بن حمد آل ثاني", "حمد بن خليفة آل ثاني", "خليفة بن حمد آل ثاني", "أحمد بن علي آل ثاني"], correct: 0 },
-                    { q: "يضم الحي الثقافي (كتارا) الجمعية القطرية:", options: ["للسرطان", "للسكري", "للتوحد", "للفنون التشكيلية"], correct: 3 }
-                ],
-                essay: [
-                    {
-                        q: "عدد أشهر المؤسسات الثقافية في دولة قطر.",
-                        options: [
-                            "أ. وزارة الثقافة  |  ب. مكتبة قطر الوطنية  |  ج. مؤسسة الحي الثقافي (كتارا).",
-                            "أ. مؤسسة حمد الطبية  |  ب. قطر للبترول  |  ج. الخطوط الجوية القطرية.",
-                            "أ. هيئة الأشغال العامة  |  ب. وزارة البلدية  |  ج. مصرف قطر المركزي."
-                        ],
-                        correct: 0,
-                        modelAnswer: ["وزارة الثقافة.", "مكتبة قطر الوطنية.", "مؤسسة الحي الثقافي (كتارا)."]
-                    },
-                    {
-                        q: "اذكر مهام وزارة الثقافة في دولة قطر.",
-                        options: [
-                            "أ. رعاية شؤون الثقافة  |  ب. تنظيم الفعاليات والاحتفال بالمناسبات الوطنية  |  ج. الترخيص بإنشاء الفرق الفنية.",
-                            "أ. بناء المدارس والمستشفيات  |  ب. تصدير النفط والغاز  |  ج. إنشاء الطرق والجسور.",
-                            "أ. الإشراف على الموانئ البحرية  |  ب. تنظيم حركة الطيران  |  ج. إصدار العملات."
-                        ],
-                        correct: 0,
-                        modelAnswer: ["رعاية شؤون الثقافة.", "تنظيم الفعاليات والاحتفال بالمناسبات الوطنية.", "الترخيص بإنشاء الفرق الفنية."]
-                    }
-                ]
-            },
-            {
-                id: 2,
-                unit: "الوحدة الثالثة: الثقافة والهوية",
-                title: "ورقة عمل (2): المؤسسات الثقافية في دولة قطر ج2",
-                objective: [
-                    { q: "فعالية ثقافية كبرى تنظمها دولة قطر:", options: ["منتدى قطر الاقتصادي", "كأس العالم تحت سن 17", "معرض الدوحة الدولي للكتاب", "القمة العالمية للتنمية الاجتماعية"], correct: 2 },
-                    { q: "يُعد من أهدافها تعزيز الاستكشاف وتشجيع الابتكار:", options: ["وزارة الثقافة", "المسرح الوطني", "مكتبة قطر الوطنية", "الحي الثقافي (كتارا)"], correct: 2 },
-                    { q: "توفر مكتبة قطر الوطنية أكثر من:", options: ["مليون كتاب مطبوع", "مليوني كتاب مطبوع", "ثلاثة ملايين كتاب مطبوع", "أربعة ملايين كتاب مطبوع"], correct: 0 },
-                    { q: "أي الآتي يُعد من خدمات مكتبة قطر الوطنية؟", options: ["رعاية شؤون الثقافة", "إتاحة كافة المصادر", "تعريف الزوار بالثقافات", "الترخيص بإنشاء الفرق الفنية"], correct: 1 }
-                ],
-                essay: [
-                    {
-                        q: "عدد الخدمات التي تقدمها مكتبة قطر الوطنية.",
-                        options: [
-                            "أ. إتاحة كافة مصادرها للجميع  |  ب. توفر مصادر إلكترونية  |  ج. توفر أكثر من مليون كتاب مطبوع.",
-                            "أ. تنظيم البطولات الرياضية  |  ب. العلاج الطبي المجاني  |  ج. بناء المتاحف البحرية.",
-                            "أ. منح القروض السكنية  |  ب. استيراد السلع الغذائية  |  ج. رصف الطرق."
-                        ],
-                        correct: 0,
-                        modelAnswer: ["إتاحة كافة مصادرها للجميع.", "توفر مصادر إلكترونية.", "توفر أكثر من مليون كتاب مطبوع."]
-                    },
-                    {
-                        q: "وضح جهود دولة قطر في المحافظة على ثقافة المجتمع القطري.",
-                        options: [
-                            "أ. اهتمام الدستور القطري بالتراث الثقافي   |   ب. تنظيم الفعاليات الثقافية المختلفة.",
-                            "أ. إغلاق المتاحف القديمة   |   ب. منع إقامة المعارض الفنية.",
-                            "أ. الاعتماد على الثقافات الأجنبية فقط   |   ب. إلغاء الاحتفالات الوطنية."
-                        ],
-                        correct: 0,
-                        modelAnswer: ["اهتمام الدستور القطري بالتراث الثقافي.", "تنظيم الفعاليات الثقافية المختلفة."]
-                    }
-                ]
-            },
-            {
-                id: 3,
-                unit: "الوحدة الرابعة: السكان في الوطن العربي",
-                title: "ورقة عمل (3): النمو السكاني وتركيبه ج1",
-                chartType: "g6_barPopulation",
-                objective: [
-                    { q: "يبلغ عدد سكان الوطن العربي لعام 2019م:", options: ["430.5 مليون نسمة", "530.5 مليون نسمة", "630.5 مليون نسمة", "730.5 مليون نسمة"], correct: 0 },
-                    { q: "أكثر دول الوطن العربي سكاناً لعام 2019م:", options: ["قطر", "مصر", "المغرب", "السعودية"], correct: 1 },
-                    { q: "أقل دول الوطن العربي سكاناً لعام 2019م:", options: ["قطر", "مصر", "جزر القمر", "السعودية"], correct: 2 },
-                    { q: "يشهد الوطن العربي معدلات مواليد:", options: ["ثابتة", "منخفضة", "معتدلة", "مرتفعة"], correct: 3 }
-                ],
-                essay: [
-                    {
-                        q: "ما أسباب انخفاض معدلات الوفيات في الوطن العربي؟",
-                        options: [
-                            "أ. ارتفاع مستوى المعيشة  |  ب. التقدم الطبي  |  ج. تقدم الرعاية الصحية والاهتمام بصحة الأمهات والمواليد.",
-                            "أ. قلة عدد المستشفيات  |  ب. انتشار الأوبئة  |  ج. نقص الغذاء.",
-                            "أ. الهجرة إلى الخارج  |  ب. انخفاض الدخل  |  ج. قلة الأطباء."
-                        ],
-                        correct: 0,
-                        modelAnswer: ["ارتفاع مستوى المعيشة.", "التقدم الطبي.", "تقدم الرعاية الصحية - الاهتمام بصحة الأمهات والمواليد."]
-                    },
-                    {
-                        q: "تأمل الشكل البياني (تطور سكان الوطن العربي)، ثم اختر الإجابة النموذجية الكاملة:",
-                        options: [
-                            "أ. عدد السكان عام 2000م: 278.2 مليون نسمة  |  ب. عام 2019م: 430.5 مليون نسمة  |  ج. السكان في: زيادة.",
-                            "أ. عدد السكان عام 2000م: 430.5 مليون نسمة  |  ب. عام 2019م: 278.2 مليون نسمة  |  ج. السكان في: نقصان.",
-                            "أ. عدد السكان عام 2000م: 310 مليون نسمة  |  ب. عام 2019م: 354 مليون نسمة  |  ج. السكان في: ثبات."
-                        ],
-                        correct: 0,
-                        modelAnswer: ["عدد سكان الوطن العربي عام 2000م: 278.2 مليون نسمة.", "عدد سكان الوطن العربي عام 2019م: 430.5 مليون نسمة.", "من خلال الشكل البياني: عدد السكان في زيادة."]
-                    }
-                ]
-            },
-            {
-                id: 4,
-                unit: "الوحدة الرابعة: السكان في الوطن العربي",
-                title: "ورقة عمل (4): النمو السكاني وتركيبه ج2",
-                chartType: "g6_pieAge",
-                objective: [
-                    { q: "تتمثل الزيادة غير الطبيعية للسكان في:", options: ["المواليد", "الوفيات", "الكثافة", "الهجرة"], correct: 3 },
-                    { q: "السبب في انخفاض معدلات الوفيات في الوطن العربي يعود إلى التقدم:", options: ["الطبي", "السياسي", "الإداري", "الاقتصادي"], correct: 0 },
-                    { q: "«تصنيف السكان حسب الفئات العمرية» يُقصد به:", options: ["توزيع السكان", "النمو السكاني", "الكثافة السكانية", "التركيب العمري"], correct: 3 },
-                    { q: "«تصنيف السكان حسب النوع إلى ذكور وإناث» يُقصد به:", options: ["التركيب النوعي", "النمو السكاني", "الكثافة السكانية", "توزيع السكان"], correct: 0 }
-                ],
-                essay: [
-                    {
-                        q: "اذكر أنواع التركيب السكاني.",
-                        options: [
-                            "أ. التركيب العمري   |   ب. التركيب النوعي.",
-                            "أ. التركيب الجيولوجي   |   ب. التركيب المناخي.",
-                            "أ. الزيادة الطبيعية   |   ب. الهجرة الخارجية."
-                        ],
-                        correct: 0,
-                        modelAnswer: ["التركيب العمري.", "التركيب النوعي."]
-                    },
-                    {
-                        q: "تأمل الشكل البياني (التركيب العمري لسكان الوطن العربي 2019م)، ثم اختر الإجابة النموذجية:",
-                        options: [
-                            "أ. الفئة الأكثر: الشباب (62.74%)  |  ب. الفئة الأقل: كبار السن (4.76%)  |  ج. الفئة التي تبلغ 32.5%: صغار السن.",
-                            "أ. الفئة الأكثر: كبار السن  |  ب. الفئة الأقل: الشباب  |  ج. الفئة التي تبلغ 32.5%: كبار السن.",
-                            "أ. الفئة الأكثر: صغار السن  |  ب. الفئة الأقل: الشباب  |  ج. الفئة التي تبلغ 32.5%: الشباب."
-                        ],
-                        correct: 0,
-                        modelAnswer: ["الفئة العمرية الأكثر في الوطن العربي: الشباب (62.74%).", "الفئة العمرية الأقل في الوطن العربي: كبار السن (4.76%).", "الفئة العمرية التي تبلغ نسبتها 32.5%: صغار السن (أقل من 15 سنة)."]
-                    }
-                ]
-            },
-            {
-                id: 5,
-                unit: "الوحدة الرابعة: السكان في الوطن العربي",
-                title: "ورقة عمل (5): التوزيع السكاني وكثافته ج1",
-                objective: [
-                    { q: "يرجع سبب تركز السكان في منطقة الهلال الخصيب إلى توفر:", options: ["المحيطات", "المدن المقدسة", "التضاريس الوعرة", "المياه العذبة والتربة الخصبة"], correct: 3 },
-                    { q: "يسكن منطقة وادي النيل والقرن الإفريقي من جملة سكان الوطن العربي حوالي:", options: ["25.5%", "35.5%", "45.5%", "55.5%"], correct: 1 },
-                    { q: "تضم منطقة المغرب العربي دول:", options: ["سوريا والعراق", "قطر والسعودية", "ليبيا وتونس والجزائر", "مصر والصومال وجيبوتي"], correct: 2 },
-                    { q: "يرجع سبب تركز السكان في منطقة المغرب العربي إلى:", options: ["المواصلات فقط", "وجود المدن المقدسة", "المياه العذبة والتربة الخصبة", "اعتدال المناخ وتوافر الأنشطة الاقتصادية"], correct: 3 }
-                ],
-                essay: [
-                    {
-                        q: "ما أبرز المناطق التي يتركز بها السكان في الوطن العربي؟",
-                        options: [
-                            "أ. وادي النيل والقرن الإفريقي  |  ب. المغرب العربي  |  ج. الهلال الخصيب وشبه الجزيرة العربية.",
-                            "أ. الصحراء الكبرى فقط  |  ب. الربع الخالي فقط.",
-                            "أ. الجبال الجليدية  |  ب. الغابات الاستوائية."
-                        ],
-                        correct: 0,
-                        modelAnswer: ["وادي النيل والقرن الإفريقي.", "المغرب العربي.", "الهلال الخصيب - شبه الجزيرة العربية."]
-                    },
-                    {
-                        q: "قارن بين العوامل الطبيعية والعوامل البشرية المؤثرة في توزيع السكان في الوطن العربي:",
-                        options: [
-                            "الطبيعية: (موارد المياه، المناخ، التضاريس)  |  البشرية: (الأنشطة الاقتصادية، الأحداث السياسية، النقل والمواصلات).",
-                            "الطبيعية: (المصانع والمدارس)  |  البشرية: (الأمطار والأنهار).",
-                            "الطبيعية: (الطرق والموانئ)  |  البشرية: (الجبال والسهول)."
-                        ],
-                        correct: 0,
-                        modelAnswer: ["العوامل الطبيعية: موارد المياه - المناخ - التضاريس.", "العوامل البشرية: الأنشطة الاقتصادية - الأحداث السياسية - النقل والمواصلات."]
-                    }
-                ]
-            },
-            {
-                id: 6,
-                unit: "الوحدة الرابعة: السكان في الوطن العربي",
-                title: "ورقة عمل (6): التوزيع السكاني وكثافته ج2",
-                objective: [
-                    { q: "أعلى دول الوطن العربي كثافة سكانية:", options: ["قطر", "البحرين", "جزر القمر", "السعودية"], correct: 1 },
-                    { q: "أقل دول الوطن العربي كثافة سكانية:", options: ["قطر", "مصر", "ليبيا", "السعودية"], correct: 2 },
-                    { q: "«إجمالي عدد السكان مقسوماً على المساحة الكلية للدولة» يُقصد به:", options: ["المواليد", "الوفيات", "الكثافة السكانية", "الهجرة"], correct: 2 },
-                    { q: "تضم منطقة الهلال الخصيب دول:", options: ["سوريا والعراق", "قطر والسعودية", "ليبيا وتونس والجزائر", "مصر والصومال وجيبوتي"], correct: 0 }
-                ],
-                essay: [
-                    {
-                        q: "ما أبرز الدول التي تضمها منطقة شبه الجزيرة العربية؟",
-                        options: [
-                            "أ. قطر والبحرين  |  ب. الإمارات وعُمان  |  ج. المملكة العربية السعودية والكويت واليمن.",
-                            "أ. مصر والسودان  |  ب. تونس والجزائر  |  ج. المغرب وموريتانيا.",
-                            "أ. سوريا ولبنان  |  ب. العراق والأردن  |  ج. فلسطين والصومال."
-                        ],
-                        correct: 0,
-                        modelAnswer: ["قطر - البحرين.", "الإمارات - عُمان.", "المملكة العربية السعودية - الكويت - اليمن."]
-                    },
-                    {
-                        q: "ما أسباب تركز السكان في وادي النيل والقرن الإفريقي؟",
-                        options: [
-                            "أ. وفرة المياه  |  ب. خصوبة التربة  |  ج. ممارسة الزراعة.",
-                            "أ. وجود الصحاري الرملية  |  ب. قلة الأمطار  |  ج. وعورة الجبال.",
-                            "أ. التعدين فقط  |  ب. الرعي المتنقل فقط."
-                        ],
-                        correct: 0,
-                        modelAnswer: ["وفرة المياه.", "خصوبة التربة.", "ممارسة الزراعة."]
-                    }
-                ]
-            },
-            {
-                id: 7,
-                unit: "الوحدة الخامسة: الخلافة الأموية",
-                title: "ورقة عمل (7): الخلافة الأموية (نشأتها وأبرز الخلفاء) ج1",
-                objective: [
-                    { q: "يرجع تسمية الدولة الأموية بهذا الاسم نسبة إلى:", options: ["عمرو بن هشام", "العاص بن وائل", "الوليد بن المغيرة", "أمية بن عبد شمس"], correct: 3 },
-                    { q: "أي الأسماء الآتية يُطلق على عام 41 هـ؟", options: ["عام الفيل", "عام الحزن", "عام الرمادة", "عام الجماعة"], correct: 3 },
-                    { q: "انتهى حكم الدولة الأموية على يد:", options: ["العباسيين", "الفاطميين", "الأيوبيين", "العثمانيين"], correct: 0 },
-                    { q: "المدينة التي اتخذها الأمويون عاصمة لهم:", options: ["بغداد", "دمشق", "القاهرة", "المدينة المنورة"], correct: 1 }
-                ],
-                essay: [
-                    {
-                        q: "ما أهم أعمال الخليفة الأموي معاوية بن أبي سفيان؟",
-                        options: [
-                            "أ. أسس الدولة الأموية  |  ب. أسس الدواوين  |  ج. اهتم بنظام الحسبة وتقوية الجيش والأسطول.",
-                            "أ. بنى مدينة بغداد  |  ب. فتح بلاد الأندلس  |  ج. أنشأ دار الحكمة.",
-                            "أ. حفر قناة السويس  |  ب. بنى الجامع الأزهر."
-                        ],
-                        correct: 0,
-                        modelAnswer: ["أسس الدولة الأموية.", "أسس الدواوين.", "اهتم بنظام الحسبة - اهتم بتقوية الجيش والأسطول."]
-                    },
-                    {
-                        q: "رتب خلفاء الدولة الأموية حسب التسلسل الزمني من الأقدم إلى الأحدث:",
-                        options: [
-                            "1. معاوية بن أبي سفيان (41-60هـ) ← 2. عبد الملك بن مروان (65-86هـ) ← 3. الوليد بن عبد الملك (86-96هـ) ← 4. عمر بن عبد العزيز (99-101هـ).",
-                            "1. عمر بن عبد العزيز ← 2. الوليد بن عبد الملك ← 3. معاوية بن أبي سفيان ← 4. عبد الملك بن مروان.",
-                            "1. الوليد بن عبد الملك ← 2. معاوية بن أبي سفيان ← 3. عمر بن عبد العزيز ← 4. عبد الملك بن مروان."
-                        ],
-                        correct: 0,
-                        modelAnswer: ["1. معاوية بن أبي سفيان (41 - 60 هـ).", "2. عبد الملك بن مروان (65 - 86 هـ).", "3. الوليد بن عبد الملك (86 - 96 هـ).", "4. عمر بن عبد العزيز (99 - 101 هـ)."]
-                    }
-                ]
-            },
-            {
-                id: 8,
-                unit: "الوحدة الخامسة: الخلافة الأموية",
-                title: "ورقة عمل (8): الخلافة الأموية (أبرز الخلفاء وأعمالهم) ج2",
-                objective: [
-                    { q: "بنى الخليفة الأموي الوليد بن عبد الملك:", options: ["الجامع الأموي", "مسجد قرطبة", "مسجد الزيتونة", "مسجد قبة الصخرة"], correct: 0 },
-                    { q: "خليفة أموي استمر في إرسال الحملات العسكرية إلى حدود الدولة البيزنطية:", options: ["معاوية بن أبي سفيان", "الوليد بن عبد الملك", "عبد الملك بن مروان", "عمر بن عبد العزيز"], correct: 1 },
-                    { q: "تُوفي الخليفة الأموي الوليد بن عبد الملك في:", options: ["حلب", "دمشق", "الموصل", "بغداد"], correct: 1 },
-                    { q: "عُرف عصر الخليفة الوليد بن عبد الملك بالعصر:", options: ["الفضي", "الذهبي", "النحاسي", "الحجري"], correct: 1 }
-                ],
-                essay: [
-                    {
-                        q: "ما أهم أعمال الخليفة الأموي عمر بن عبد العزيز؟",
-                        options: [
-                            "أ. اهتم بالعلم ورد المظالم  |  ب. أسقط الجزية عمن أسلم  |  ج. اهتم بالنواحي الاقتصادية.",
-                            "أ. أنشأ الأسطول البحري  |  ب. بنى الجامع الأموي  |  ج. عرب الدواوين.",
-                            "أ. فتح بلاد السند  |  ب. بنى مدينة القيروان."
-                        ],
-                        correct: 0,
-                        modelAnswer: ["اهتم بالعلم - رد المظالم.", "أسقط الجزية عمن أسلم.", "اهتم بالنواحي الاقتصادية."]
-                    },
-                    {
-                        q: "ما أبرز أعمال الخليفة عبد الملك بن مروان؟",
-                        options: [
-                            "أ. تنقيط المصحف الشريف  |  ب. تعريب الدواوين وإنشاء دار لسك العملة  |  ج. اهتم بالعمارة والفنون.",
-                            "أ. فتح بلاد الأندلس  |  ب. أسس نظام الحسبة  |  ج. بنى مدينة الكوفة.",
-                            "أ. أسقط الجزية عمن أسلم  |  ب. بنى جامع قرطبة."
-                        ],
-                        correct: 0,
-                        modelAnswer: ["تنقيط المصحف الشريف.", "تعريب الدواوين - إنشاء دار لسك العملة.", "اهتم بالعمارة والفنون."]
-                    }
-                ]
-            },
-            {
-                id: 9,
-                unit: "الوحدة الخامسة: الخلافة الأموية",
-                title: "ورقة عمل (9): الفتوحات في عهد الخلفاء الأمويين ج1",
-                objective: [
-                    { q: "امتدت الدولة الإسلامية في العهد الأموي من حدود الصين شرقاً إلى:", options: ["إسبانيا غرباً", "إسبانيا شرقاً", "إسبانيا شمالاً", "إسبانيا جنوباً"], correct: 0 },
-                    { q: "بلغت الفتوحات الإسلامية أقصى اتساع لها في عهد الخليفة:", options: ["معاوية بن أبي سفيان", "الوليد بن عبد الملك", "عبد الملك بن مروان", "عمر بن عبد العزيز"], correct: 1 },
-                    { q: "فتح القائد المسلم قتيبة بن مسلم بلاد:", options: ["السند", "الأندلس", "المغرب الأقصى", "ما وراء النهر"], correct: 3 },
-                    { q: "تم فتح شمال إفريقية بقيادة:", options: ["قتيبة بن مسلم", "عقبة بن نافع", "محمد بن القاسم", "طارق بن زياد"], correct: 1 }
-                ],
-                essay: [
-                    {
-                        q: "ما أهم فتوحات الدولة الأموية؟",
-                        options: [
-                            "أ. بلاد ما وراء النهر وبلاد السند  |  ب. جزر البحر المتوسط وشمال إفريقية  |  ج. بلاد المغرب الأقصى وبلاد الأندلس.",
-                            "أ. القارة الأمريكية وأستراليا  |  ب. جزر اليابان وكوريا.",
-                            "أ. بلاد الحبشة وجنوب إفريقيا فقط."
-                        ],
-                        correct: 0,
-                        modelAnswer: ["بلاد ما وراء النهر - بلاد السند.", "جزر البحر المتوسط - شمال إفريقية.", "بلاد المغرب الأقصى - بلاد الأندلس."]
-                    },
-                    {
-                        q: "قارن بين فتوحات (بلاد الأندلس، المغرب الأقصى، بلاد السند) من حيث القائد والخليفة والعام:",
-                        options: [
-                            "الأندلس: طارق بن زياد (92هـ) | المغرب الأقصى: موسى بن نصير (89هـ) | السند: محمد بن القاسم (92هـ) - جميعها في عهد الوليد بن عبد الملك.",
-                            "الأندلس: عقبة بن نافع (41هـ) | المغرب الأقصى: قتيبة بن مسلم (60هـ) | السند: معاوية بن أبي سفيان.",
-                            "الأندلس: محمد بن القاسم (89هـ) | السند: طارق بن زياد (92هـ) - في عهد عمر بن عبد العزيز."
-                        ],
-                        correct: 0,
-                        modelAnswer: [
-                            "بلاد الأندلس: القائد طارق بن زياد | الخليفة الوليد بن عبد الملك | العام 92 هـ.",
-                            "المغرب الأقصى: القائد موسى بن نصير | الخليفة الوليد بن عبد الملك | العام 89 هـ.",
-                            "بلاد السند: القائد محمد بن القاسم | الخليفة الوليد بن عبد الملك | العام 92 هـ."
-                        ]
-                    }
-                ]
-            },
-            {
-                id: 10,
-                unit: "الوحدة الخامسة: الخلافة الأموية",
-                title: "ورقة عمل (10): الفتوحات في عهد الخلفاء الأمويين ج2",
-                objective: [
-                    { q: "ما اسم المعركة التي انتهت بهزيمة الأمويين على يد العباسيين؟", options: ["أحد", "بدر", "الزاب", "اليرموك"], correct: 2 },
-                    { q: "انتهت الدولة الأموية عام:", options: ["132 هـ", "232 هـ", "332 هـ", "432 هـ"], correct: 0 },
-                    { q: "تمت مطاردة الخليفة مروان بن محمد حتى وصل إلى:", options: ["مصر", "سوريا", "المغرب", "الجزائر"], correct: 0 },
-                    { q: "يُعد آخر خلفاء بني أمية الخليفة:", options: ["مروان بن محمد", "معاوية بن أبي سفيان", "عبد الملك بن مروان", "عمر بن عبد العزيز"], correct: 0 }
-                ],
-                essay: [
-                    {
-                        q: "ما أهم نتائج الفتوحات الإسلامية في العهد الأموي؟",
-                        options: [
-                            "أ. انتشار الإسلام وازدياد مساحة الدولة الإسلامية  |  ب. انتشار اللغة العربية وزيادة الموارد المالية  |  ج. انتشار الأمن.",
-                            "أ. تقلص مساحة الدولة الإسلامية  |  ب. ضعف التجارة والزراعة.",
-                            "أ. اختفاء اللغة العربية  |  ب. توقف حركة العلم."
-                        ],
-                        correct: 0,
-                        modelAnswer: ["انتشار الإسلام - ازدياد مساحة الدولة الإسلامية.", "انتشار اللغة العربية - زيادة الموارد المالية.", "انتشار الأمن."]
-                    },
-                    {
-                        q: "ما أسباب ضعف الدولة الأموية وسقوطها؟",
-                        options: [
-                            "أ. ضعف بعض الخلفاء  |  ب. كثرة الثورات  |  ج. ظهور الدعوة العباسية.",
-                            "أ. قوة الخلفاء وعدلهم  |  ب. استقرار الأوضاع الداخلية.",
-                            "أ. اتساع الفتوحات في الصين."
-                        ],
-                        correct: 0,
-                        modelAnswer: ["ضعف بعض الخلفاء.", "كثرة الثورات.", "ظهور الدعوة العباسية."]
-                    }
-                ]
-            },
-            {
-                id: 11,
-                unit: "الوحدة السادسة: القيم والأخلاق",
-                title: "ورقة عمل (11): التنوع والاختلاف",
-                objective: [
-                    { q: "أي الآتي يُعد من مظاهر التنوع والاختلاف؟", options: ["تأكيد مبدأ المساواة", "السخرية من الآخرين", "التمييز في المعاملة", "التعصب للرأي الشخصي"], correct: 0 },
-                    { q: "أي الآتي يُعد أيضاً من مظاهر التنوع والاختلاف؟", options: ["السخرية من الآخرين", "التمييز في المعاملة", "حرية التعبير عن الرأي", "التعصب للرأي الشخصي"], correct: 2 },
-                    { q: "«حديث أو نقاش بين طرفين أو عدة أطراف بهدف الوصول إلى الحقيقة أو حل خلاف ما» يُقصد به:", options: ["الحوار", "الجدال", "الرأي", "المحاضرة"], correct: 0 },
-                    { q: "يُعد من فوائد الحوار الناجح:", options: ["السخرية", "الاستهزاء", "التعصب", "احترام الآخرين"], correct: 3 }
-                ],
-                essay: [
-                    {
-                        q: "ما أهم جوانب تنوع المجتمعات الإنسانية؟",
-                        options: [
-                            "أ. اللغة والديانة  |  ب. العادات والتقاليد والأفكار  |  ج. اختلاف الآراء ووجهات النظر.",
-                            "أ. التشابه التام في كل شيء  |  ب. منع الحوار بين الناس.",
-                            "أ. التعصب للرأي الواحد فقط."
-                        ],
-                        correct: 0,
-                        modelAnswer: ["اللغة - الديانة.", "العادات والتقاليد والأفكار.", "اختلاف الآراء ووجهات النظر."]
-                    },
-                    {
-                        q: "اذكر أسس الحوار الناجح.",
-                        options: [
-                            "أ. تحديد هدف واضح للحوار  |  ب. اختيار الزمان والمكان المناسبين  |  ج. الاستماع للطرف الآخر.",
-                            "أ. مقاطعة المتحدث باستمرار  |  ب. رفع الصوت والغضب.",
-                            "أ. السخرية من آراء الآخرين."
-                        ],
-                        correct: 0,
-                        modelAnswer: ["تحديد هدف واضح للحوار.", "اختيار الزمان والمكان المناسبين.", "الاستماع للطرف الآخر."]
-                    }
-                ]
-            }
+        const CHILD_THEMES = [
+            { bar: 'bg-blue-500' }, { bar: 'bg-emerald-500' }, { bar: 'bg-purple-500' },
+            { bar: 'bg-amber-500' }, { bar: 'bg-rose-500' }, { bar: 'bg-cyan-500' }
         ];
 
-        // حالة التطبيق
-        const STORAGE_KEY = "alwajbah_social_workbook_progress_v1";
-
-        let state = {
-            grade: "5",
-            studentName: "",
-            studentClass: "خامس / 1",
-            points: 0,
-            currentLessonIndex: 0,
-            currentSection: "objective",
-            answers: {} // تخزين الإجابات حسب المفتاح "grade_lessonId_type_qIdx"
-        };
-
-        let activeChartInstance = null;
-
-        // حفظ التقدم تلقائياً في ذاكرة المتصفح
-        function saveProgress() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-            } catch (e) {
-                console.warn("تعذر حفظ التقدم محلياً", e);
-            }
+        function createEmptyWeek() {
+            const week = {};
+            DAYS.forEach((_, dayIndex) => {
+                week[dayIndex] = {
+                    fajr: false, dhuhr: false, asr: false, maghrib: false, isha: false,
+                    quran: false, rawatib: false, duha: false, qiyam: false, study: false, helpMom: false,
+                    morningAdhkar: false, eveningAdhkar: false, istighfar: false,
+                    salawat: false, fastMon: false, fastThu: false
+                };
+            });
+            return week;
         }
 
-        // استرجاع التقدم المحفوظ عند فتح المنصة
-        function loadSavedProgress() {
+        const defaultState = {
+            activeChildIndex: 0,
+            weekStartDate: '2026-12-19',
+            parentSignature: 'بابا سعيد',
+            archive: [],
+            customTasks: null,
+            children: [
+                { id: 0, name: 'الابن الأول', surah: 'ربع جزء', surahCustom: '', progress: createEmptyWeek() },
+                { id: 1, name: 'الابن الثاني', surah: 'نص جزء', surahCustom: '', progress: createEmptyWeek() },
+                { id: 2, name: 'الابن الثالث', surah: 'جزء', surahCustom: '', progress: createEmptyWeek() },
+                { id: 3, name: 'الابن الرابع', surah: 'صفحتان', surahCustom: '', progress: createEmptyWeek() }
+            ]
+        };
+
+        function loadState() {
             try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (!raw) return false;
-                const parsed = JSON.parse(raw);
-                if (parsed && parsed.studentName) {
-                    state = { ...state, ...parsed };
-                    return true;
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (parsed && Array.isArray(parsed.children) && parsed.children.length > 0) {
+                        const safeIndex = typeof parsed.activeChildIndex === 'number' && parsed.activeChildIndex >= 0 && parsed.activeChildIndex < parsed.children.length
+                            ? parsed.activeChildIndex
+                            : 0;
+                        return {
+                            ...defaultState,
+                            ...parsed,
+                            parentSignature: typeof parsed.parentSignature === 'string' && parsed.parentSignature.trim() !== ''
+                                ? parsed.parentSignature
+                                : defaultState.parentSignature,
+                            activeChildIndex: safeIndex,
+                            archive: Array.isArray(parsed.archive) ? parsed.archive : [],
+                            customTasks: Array.isArray(parsed.customTasks) && parsed.customTasks.length > 0 ? parsed.customTasks : null
+                        };
+                    }
                 }
-            } catch (e) {
-                console.warn("تعذر قراءة التقدم المحفوظ", e);
-            }
+            } catch (e) { console.error('تعذر تحميل البيانات:', e); }
+            return JSON.parse(JSON.stringify(defaultState));
+        }
+
+        let state = loadState();
+        if (state.customTasks) {
+            TASKS = state.customTasks.map(t => ({ ...t }));
+        }
+        let tempSettingsChildren = [];
+        let MAX_WEEKLY_POINTS = 0;
+
+        function recomputeMaxWeeklyPoints() {
+            MAX_WEEKLY_POINTS = DAYS.reduce((sum, _, dayIndex) => sum + getDayMaxPoints(dayIndex), 0);
+        }
+
+        function getDayIsoDate(dayIndex) {
+            const start = new Date(`${state.weekStartDate || '2026-12-19'}T00:00:00`);
+            const d = new Date(start);
+            d.setDate(start.getDate() + dayIndex);
+            return d.toISOString().slice(0, 10);
+        }
+
+        function getQatarHolidayReason(dayIndex) {
+            if (dayIndex === 0 || dayIndex === 6) return 'عطلة نهاية الأسبوع (السبت/الجمعة)';
+            const iso = getDayIsoDate(dayIndex);
+            if (QATAR_OFFICIAL_HOLIDAYS.has(iso)) return 'إجازة رسمية في قطر';
+            const range = QATAR_HOLIDAY_RANGES.find(r => iso >= r.start && iso <= r.end);
+            return range ? range.name : null;
+        }
+
+        function isHifzTask(task) {
+            return task && (task.id === 'quran' || /تحفيظ|قرآن/i.test(task.label || ''));
+        }
+
+        function getHifzHolidayReason(dayIndex) {
+            if (dayIndex === 0 || dayIndex === 6) return 'عطلة نهاية الأسبوع (السبت/الجمعة)';
+            const iso = getDayIsoDate(dayIndex);
+            if (QATAR_OFFICIAL_HOLIDAYS.has(iso)) return 'إجازة رسمية في قطر (اليوم الوطني / اليوم الرياضي)';
+            const eidRange = QATAR_HOLIDAY_RANGES.find(r => r.isEid && iso >= r.start && iso <= r.end);
+            return eidRange ? eidRange.name : null;
+        }
+
+        function isTaskLockedForDay(task, dayIndex, child = null) {
+            const childDayOverride = child?.dayTaskOverrides?.[task.id]?.[dayIndex];
+            if (childDayOverride === 'locked') return true;
+            if (childDayOverride === 'unlocked') return false;
+
+            const dayOverride = task.dayOverrides?.[dayIndex];
+            if (dayOverride === 'locked') return true;
+            if (dayOverride === 'unlocked') return false;
+
+            const override = child?.taskOverrides?.[task.id];
+            if (override === 'locked') return true;
+            if (override === 'unlocked') return false;
+            if (task.mode === 'locked' || task.manualLocked === true) return true;
+            if (task.mode === 'ramadan_only') return !isRamadanDay(dayIndex);
+            if (task.ramadanAllDays && isRamadanDay(dayIndex)) return false;
+            if (task.allowedDays && !task.allowedDays.includes(dayIndex)) return true;
+            if (isHifzTask(task) && getHifzHolidayReason(dayIndex)) return true;
+            const isSchoolOnly = Boolean(task.schoolDaysOnly || task.mode === 'school_days');
+            if (isSchoolOnly && getQatarHolidayReason(dayIndex)) return true;
             return false;
         }
 
-        // تحديث قائمة الشعب عند اختيار خامس أو سادس
-        function handleGradeChange(gradeVal, preserveClass = false) {
-            state.grade = gradeVal;
-            const selectEl = document.getElementById('input-student-class');
-            const prefix = gradeVal === "5" ? "خامس" : "سادس";
-            const maxSections = gradeVal === "5" ? 12 : 8;
-            selectEl.innerHTML = "";
-            for (let i = 1; i <= maxSections; i++) {
-                const opt = document.createElement('option');
-                opt.value = `${prefix} / ${i}`;
-                opt.textContent = `${prefix} / ${i}`;
-                selectEl.appendChild(opt);
+        function isRamadanDay(dayIndex) {
+            const iso = getDayIsoDate(dayIndex);
+            return RAMADAN_RANGES.some(r => iso >= r.start && iso <= r.end);
+        }
+
+        function getDayMaxPoints(dayIndex, child = null) {
+            return TASKS.reduce((sum, task) => isTaskLockedForDay(task, dayIndex, child) ? sum : sum + (Number(task.points) || 0), 0);
+        }
+        recomputeMaxWeeklyPoints();
+
+        function formatArabicDate(dateObj) {
+            return dateObj.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' });
+        }
+
+        function getWeekRangeLabel(startIsoDate) {
+            const start = new Date(`${startIsoDate || '2026-12-19'}T00:00:00`);
+            const end = new Date(start);
+            end.setDate(start.getDate() + 7);
+            return `من ${formatArabicDate(start)} إلى ${formatArabicDate(end)}`;
+        }
+
+        function updateHeaderWeekLabel() {
+            const label = getWeekRangeLabel(state.weekStartDate);
+            const subtitleEl = document.querySelector('header p');
+            if (subtitleEl) {
+                subtitleEl.textContent = `الأسبوع: ${label} • منصة المتابعة الأسبوعية للأبناء`;
             }
-            if (preserveClass && state.studentClass && state.studentClass.startsWith(prefix)) {
-                selectEl.value = state.studentClass;
-            }
+            return label;
         }
 
-        // تهيئة الشعب واستعادة جلسة الطالب إن وجدت عند تحميل الصفحة
-        window.addEventListener('DOMContentLoaded', () => {
-            const hasSaved = loadSavedProgress();
-            if (hasSaved) {
-                // إبقاء حقل الاسم فارغاً في شاشة الدخول بينما يستكمل الطالب تقدمه تلقائياً
-                const radioEl = document.querySelector(`input[name="grade-choice"][value="${state.grade}"]`);
-                if (radioEl) radioEl.checked = true;
-                handleGradeChange(state.grade, true);
-                document.getElementById('input-student-name').value = "";
-
-                // الدخول مباشرة لاستكمال التدريب من حيث توقف الطالب
-                enterDashboard(false);
-            } else {
-                document.getElementById('input-student-name').value = "";
-                handleGradeChange("5");
-            }
-        });
-
-        // الحصول على مصفوفة دروس الصف المختار
-        function getCurrentLessons() {
-            return state.grade === "5" ? grade5Data : grade6Data;
-        }
-
-        // الدخول إلى لوحة التدريب
-        function enterDashboard(resetPosition = false) {
-            if (resetPosition) {
-                state.currentLessonIndex = 0;
-                state.currentSection = "objective";
-            }
-
-            document.getElementById('display-student-name').textContent = state.studentName;
-            document.getElementById('display-student-class').textContent = state.studentClass;
-            document.getElementById('workbook-grade-header').textContent =
-                state.grade === "5" ? "أوراق عمل الصف الخامس:" : "أوراق عمل الصف السادس:";
-
-            document.getElementById('student-login-card').classList.add('hidden');
-            document.getElementById('student-dashboard').classList.remove('hidden');
-
-            initLessonsTabs();
-            switchSectionTab(state.currentSection || 'objective', false);
-            renderLesson();
-            updateStatsUI();
-            saveProgress();
-        }
-
-        // تسجيل دخول الطالب
-        document.getElementById('student-login-form').addEventListener('submit', function(e) {
-            e.preventDefault();
-            const nameInput = document.getElementById('input-student-name').value.trim();
-            const classInput = document.getElementById('input-student-class').value;
-            const selectedGrade = document.querySelector('input[name="grade-choice"]:checked').value;
-
-            if (!nameInput) return;
-
-            const isSameStudent = (state.studentName === nameInput && state.grade === selectedGrade);
-            state.grade = selectedGrade;
-            state.studentName = nameInput;
-            state.studentClass = classInput;
-
-            enterDashboard(!isSameStudent);
-        });
-
-        // العودة لشاشة الواجهة الرئيسية (مع الاحتفاظ بالتقدم)
-        function resetToLogin() {
-            saveProgress();
-            document.getElementById('student-dashboard').classList.add('hidden');
-            document.getElementById('student-login-card').classList.remove('hidden');
-        }
-
-        // زر الرجوع للخلف الذكي (يرجع من المقالي للموضوعي، ثم للورقة السابقة، ثم للرئيسية)
-        function goBackNavigation() {
-            if (state.currentSection === 'essay') {
-                switchSectionTab('objective');
-                return;
-            }
-            if (state.currentLessonIndex > 0) {
-                state.currentLessonIndex--;
-                state.currentSection = 'objective';
-                initLessonsTabs();
-                switchSectionTab('objective', false);
-                renderLesson();
-                saveProgress();
-            } else {
-                resetToLogin();
-            }
-        }
-
-        // الانتقال المباشر لورقة العمل السابقة (وإذا كان في الورقة الأولى يرجع للرئيسية)
-        function prevLessonNavigation() {
-            if (state.currentLessonIndex > 0) {
-                state.currentLessonIndex--;
-                state.currentSection = 'objective';
-                initLessonsTabs();
-                switchSectionTab('objective', false);
-                renderLesson();
-                saveProgress();
-                window.scrollTo({ top: 180, behavior: 'smooth' });
-            } else {
-                resetToLogin();
-            }
-        }
-
-        // الانتقال للورقة التالية
-        function nextLessonNavigation() {
-            const lessons = getCurrentLessons();
-            const currentLesson = lessons[state.currentLessonIndex];
-
-            if (state.currentSection === 'objective') {
-                switchSectionTab('essay');
-                window.scrollTo({ top: 180, behavior: 'smooth' });
-                return;
-            }
-
-            // التحقق من إتمام الورقة الحالية قبل السماح بالانتقال للتالية
-            if (!isLessonCompleted(currentLesson)) {
-                const remaining = getLessonRemainingCount(currentLesson);
-                showCustomAlert(`عذراً يا بطل! يجب عليك إنهاء جميع أسئلة "${currentLesson.title}" أولاً (متبقي لديك ${remaining} سؤال/أسئلة) قبل الانتقال للورقة التالية.`);
-                return;
-            }
-
-            if (state.currentLessonIndex < lessons.length - 1) {
-                state.currentLessonIndex++;
-                state.currentSection = 'objective';
-                initLessonsTabs();
-                switchSectionTab('objective', false);
-                renderLesson();
-                saveProgress();
-                window.scrollTo({ top: 180, behavior: 'smooth' });
-            } else {
-                openCertificateModal();
-            }
-        }
-
-        // دوال مساعدة للتحقق من اكتمال ورقة العمل وعدد الأسئلة المتبقية
-        function getLessonRemainingCount(lesson) {
-            let remaining = 0;
-            lesson.objective.forEach((_, qI) => {
-                if (state.answers[`${state.grade}_${lesson.id}_obj_${qI}`] === undefined) remaining++;
-            });
-            lesson.essay.forEach((_, qI) => {
-                if (state.answers[`${state.grade}_${lesson.id}_essay_${qI}`] === undefined) remaining++;
-            });
-            return remaining;
-        }
-
-        function isLessonCompleted(lesson) {
-            return getLessonRemainingCount(lesson) === 0;
-        }
-
-        // تحديد أعلى ورقة مسموح للطالب الوصول إليها (أول ورقة غير مكتملة)
-        function getMaxUnlockedLessonIndex() {
-            const lessons = getCurrentLessons();
-            for (let i = 0; i < lessons.length; i++) {
-                if (!isLessonCompleted(lessons[i])) {
-                    return i;
-                }
-            }
-            return lessons.length - 1;
-        }
-
-        let alertTimeout = null;
-        function showCustomAlert(msg) {
-            const box = document.getElementById('custom-toast-alert');
-            const textEl = document.getElementById('custom-toast-message');
-            textEl.textContent = msg;
-            box.classList.remove('hidden');
-            box.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            if (alertTimeout) clearTimeout(alertTimeout);
-            alertTimeout = setTimeout(() => {
-                hideCustomAlert();
-            }, 6000);
-        }
-
-        function hideCustomAlert() {
-            document.getElementById('custom-toast-alert').classList.add('hidden');
-        }
-
-        // توليد تبويبات أوراق العمل مع تمييز الأوراق المكتملة والمقفلة
-        function initLessonsTabs() {
-            const container = document.getElementById('lessons-tabs');
-            container.innerHTML = "";
-            const lessons = getCurrentLessons();
-            const maxUnlocked = getMaxUnlockedLessonIndex();
-
-            lessons.forEach((lesson, idx) => {
-                const btn = document.createElement('button');
-                const isActive = idx === state.currentLessonIndex;
-                const isCompleted = isLessonCompleted(lesson);
-                const isLocked = idx > maxUnlocked;
-
-                btn.className = `shrink-0 px-5 py-3 rounded-2xl text-sm sm:text-base font-black transition border-2 flex items-center gap-2 ${
-                    isActive
-                    ? 'bg-qatar-maroon text-white border-qatar-maroon shadow-md'
-                    : isCompleted
-                        ? 'bg-emerald-50 text-emerald-900 border-emerald-300 hover:border-emerald-500'
-                        : isLocked
-                            ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed opacity-80'
-                            : 'bg-slate-50 text-slate-800 border-slate-200 hover:border-qatar-maroon/50'
-                }`;
-
-                let statusIcon = '';
-                if (isCompleted) statusIcon = '<i class="fas fa-check-circle text-emerald-500"></i>';
-                else if (isLocked) statusIcon = '<i class="fas fa-lock text-slate-400"></i>';
-
-                btn.innerHTML = `${statusIcon}<span>${lesson.title}</span>`;
-                btn.onclick = () => {
-                    if (isLocked) {
-                        const prevLesson = lessons[maxUnlocked];
-                        showCustomAlert(`هذه الورقة مقفلة حالياً! أكمل "${prevLesson.title}" أولاً لفتح أوراق العمل التالية.`);
-                        return;
-                    }
-                    hideCustomAlert();
-                    state.currentLessonIndex = idx;
-                    initLessonsTabs();
-                    renderLesson();
-                    saveProgress();
+        function saveState() {
+            try {
+                // الاحتفاظ بنسخة نظيفة من taskOverrides و dayTaskOverrides لكل طفل لضمان عدم تعميمها أو فقدانها
+                const sanitized = {
+                    ...state,
+                    children: state.children.map(c => ({
+                        ...c,
+                        taskOverrides: { ...(c.taskOverrides || {}) },
+                        dayTaskOverrides: JSON.parse(JSON.stringify(c.dayTaskOverrides || {}))
+                    }))
                 };
-                container.appendChild(btn);
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(sanitized));
+            }
+            catch (e) { console.error('تعذر حفظ البيانات:', e); }
+        }
+
+        function getChildSurahDisplay(child) {
+            if (child.surah === 'أخرى') return (child.surahCustom && child.surahCustom.trim() !== '') ? child.surahCustom.trim() : 'أخرى';
+            return child.surah || 'غير محدد';
+        }
+
+        // حساب نسبة الإنجاز العادلة (لتساوي من يحقق 14/14 مع من يحقق 16/16)
+        function calculateChildRatio(child) {
+            const total = calculateChildTotal(child);
+            const max = calculateChildMaxPoints(child);
+            if (!max || max <= 0) return 0;
+            return total / max;
+        }
+
+        // حساب الترتيب العادل (بالنسبة المئوية لإنجاز كل طالب) مع دعم المكرر
+        function getRankedChildrenWithTies() {
+            const ranked = state.children
+                .map((child, originalIndex) => {
+                    const totalPoints = calculateChildTotal(child);
+                    const maxPoints = calculateChildMaxPoints(child) || 1;
+                    const ratio = totalPoints / maxPoints;
+                    const percentage = Math.round(ratio * 100);
+                    return {
+                        ...child,
+                        originalIndex,
+                        totalPoints,
+                        maxPoints,
+                        ratio,
+                        percentage
+                    };
+                })
+                .sort((a, b) => {
+                    const diff = b.ratio - a.ratio;
+                    if (Math.abs(diff) > 1e-9) return diff;
+                    return b.totalPoints - a.totalPoints;
+                });
+
+            const ratioCounts = {};
+            ranked.forEach(c => {
+                const key = c.ratio.toFixed(6);
+                ratioCounts[key] = (ratioCounts[key] || 0) + 1;
+            });
+
+            const rankNames = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر'];
+            let currentRank = 1;
+
+            return ranked.map((child, index) => {
+                if (index > 0 && Math.abs(child.ratio - ranked[index - 1].ratio) > 1e-9) {
+                    currentRank = index + 1;
+                }
+                const isTie = ratioCounts[child.ratio.toFixed(6)] > 1;
+                const rankWord = rankNames[currentRank - 1] || currentRank;
+                const rankLabel = isTie ? `${rankWord} مكرر` : (rankNames[currentRank - 1] ? `المركز ${rankWord}` : `المركز ${currentRank}`);
+                const shortRankLabel = isTie ? `${rankWord} مكرر` : rankWord;
+
+                return {
+                    ...child,
+                    rankNumber: currentRank,
+                    isTie,
+                    rankLabel,
+                    shortRankLabel
+                };
             });
         }
 
-        // التبديل بين قسم الأسئلة الموضوعية والمقالية
-        function switchSectionTab(section, shouldSave = true) {
-            state.currentSection = section;
-            const objTab = document.getElementById('tab-objective');
-            const essayTab = document.getElementById('tab-essay');
-            const objContainer = document.getElementById('objective-questions-container');
-            const essayContainer = document.getElementById('essay-questions-container');
-
-            if (section === 'objective') {
-                objTab.className = "p-5 rounded-2xl border-2 border-qatar-maroon bg-qatar-light/70 text-qatar-maroon font-black flex items-center justify-between transition shadow-sm";
-                essayTab.className = "p-5 rounded-2xl border-2 border-slate-200 bg-white text-slate-800 hover:border-qatar-maroon/50 font-black flex items-center justify-between transition";
-                objContainer.classList.remove('hidden');
-                essayContainer.classList.add('hidden');
-            } else {
-                essayTab.className = "p-5 rounded-2xl border-2 border-amber-500 bg-amber-50 text-amber-900 font-black flex items-center justify-between transition shadow-sm";
-                objTab.className = "p-5 rounded-2xl border-2 border-slate-200 bg-white text-slate-800 hover:border-qatar-maroon/50 font-black flex items-center justify-between transition";
-                essayContainer.classList.remove('hidden');
-                objContainer.classList.add('hidden');
-            }
-            if (shouldSave) saveProgress();
+        function calculateDayPoints(child, dayIndex) {
+            const dayData = child.progress[dayIndex];
+            if (!dayData) return 0;
+            return TASKS.reduce((points, task) => {
+                if (isTaskLockedForDay(task, dayIndex, child)) return points;
+                return dayData[task.id] === true ? points + task.points : points;
+            }, 0);
         }
 
-        // عرض الدرس المختار بأسئلته بخط كبير وبولد
-        function renderLesson() {
-            const lessons = getCurrentLessons();
-            const lesson = lessons[state.currentLessonIndex];
-            document.getElementById('current-unit-badge').textContent = lesson.unit;
-            document.getElementById('current-lesson-title').textContent = lesson.title;
+        function calculateChildTotal(child) {
+            return DAYS.reduce((total, _, dayIndex) => total + calculateDayPoints(child, dayIndex), 0);
+        }
 
-            // 1. بناء الأسئلة الموضوعية بخط كبير بولد
-            const objContainer = document.getElementById('objective-questions-container');
-            objContainer.innerHTML = "";
-            let objAnsweredCount = 0;
+        function calculateChildMaxPoints(child) {
+            return DAYS.reduce((sum, _, dayIndex) => sum + getDayMaxPoints(dayIndex, child), 0);
+        }
 
-            lesson.objective.forEach((item, qIdx) => {
-                const ansKey = `${state.grade}_${lesson.id}_obj_${qIdx}`;
-                const userAns = state.answers[ansKey];
-                if (userAns !== undefined) objAnsweredCount++;
+        function calculateQiyamCount(child) {
+            return DAYS.reduce((count, _, dayIndex) => {
+                return count + (child.progress?.[dayIndex]?.qiyam === true ? 1 : 0);
+            }, 0);
+        }
 
-                const card = document.createElement('div');
-                card.className = "bg-white rounded-3xl p-6 sm:p-8 card-shadow border-2 border-slate-100 space-y-5";
+        function toggleTask(dayIndex, taskId) {
+            const task = TASKS.find(t => t.id === taskId);
+            const child = state.children[state.activeChildIndex];
+            if (task && isTaskLockedForDay(task, dayIndex, child)) return;
+            child.progress[dayIndex][taskId] = !(child.progress[dayIndex][taskId] === true);
+            saveState();
+            renderAll();
+        }
 
-                let optionsHtml = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">`;
-                item.options.forEach((opt, optIdx) => {
-                    let btnStyle = "border-slate-200 bg-slate-50 hover:bg-qatar-light/50 hover:border-qatar-maroon text-slate-900";
-                    let iconHtml = `<span class="w-9 h-9 rounded-xl bg-white border-2 border-slate-300 text-base font-black flex items-center justify-center shrink-0">${['أ','ب','ج','د'][optIdx]}</span>`;
-
-                    if (userAns !== undefined) {
-                        if (optIdx === item.correct) {
-                            btnStyle = "border-emerald-500 bg-emerald-50 text-emerald-950 ring-2 ring-emerald-200";
-                            iconHtml = `<span class="w-9 h-9 rounded-xl bg-emerald-600 text-white text-base font-black flex items-center justify-center shrink-0"><i class="fas fa-check"></i></span>`;
-                        } else if (optIdx === userAns && userAns !== item.correct) {
-                            btnStyle = "border-red-500 bg-red-50 text-red-950";
-                            iconHtml = `<span class="w-9 h-9 rounded-xl bg-red-600 text-white text-base font-black flex items-center justify-center shrink-0"><i class="fas fa-times"></i></span>`;
-                        } else {
-                            btnStyle = "border-slate-100 bg-slate-50/50 text-slate-400 opacity-75";
-                        }
-                    }
-
-                    optionsHtml += `
-                        <button onclick="answerObjective(${lesson.id}, ${qIdx}, ${optIdx})" ${userAns !== undefined ? 'disabled' : ''}
-                            class="option-btn p-4 sm:p-5 rounded-2xl border-2 text-right font-black text-lg sm:text-xl flex items-center gap-3.5 ${btnStyle}">
-                            ${iconHtml}
-                            <span class="leading-snug">${opt}</span>
-                        </button>
-                    `;
+        function markAllForChild() {
+            const child = state.children[state.activeChildIndex];
+            DAYS.forEach((_, dayIndex) => {
+                TASKS.forEach(task => {
+                    if (isTaskLockedForDay(task, dayIndex, child)) return;
+                    child.progress[dayIndex][task.id] = true;
                 });
-                optionsHtml += `</div>`;
-
-                card.innerHTML = `
-                    <div class="flex items-start gap-4">
-                        <span class="bg-qatar-maroon text-white w-10 h-10 rounded-xl flex items-center justify-center font-black text-lg shrink-0 mt-0.5">${qIdx + 1}</span>
-                        <h4 class="font-black text-slate-900 text-xl sm:text-2xl leading-relaxed">${item.q}</h4>
-                    </div>
-                    ${optionsHtml}
-                `;
-                objContainer.appendChild(card);
             });
+            saveState();
+            renderAll();
+            showToast(`ما شاء الله! تم إكمال جميع المهام لـ ${child.name}`);
+        }
 
-            document.getElementById('obj-counter').textContent = `${objAnsweredCount} / ${lesson.objective.length}`;
+        function selectChild(index) {
+            state.activeChildIndex = index;
+            saveState();
+            renderAll();
+        }
 
-            // 2. بناء الأسئلة المقالية الذكية بخط كبير بولد
-            const essayContainer = document.getElementById('essay-questions-container');
-            essayContainer.innerHTML = "";
+        function renderLeaderboard() {
+            document.getElementById('leaderboard-title').textContent = `ترتيب النقاط العادل (بالنسبة المئوية لكل طالب)`;
+            const container = document.getElementById('leaderboard-grid');
+            const rankedChildren = getRankedChildrenWithTies();
 
-            // إضافة الرسم البياني إذا كانت الورقة تحتوي على شكل بياني
-            if (lesson.chartType) {
-                const chartCard = document.createElement('div');
-                chartCard.className = "bg-white rounded-3xl p-6 card-shadow border-2 border-slate-100";
-                chartCard.innerHTML = `
-                    <h4 class="font-black text-qatar-maroon text-lg sm:text-xl mb-4 flex items-center gap-2">
-                        <i class="fas fa-chart-pie"></i>
-                        <span>الشكل البياني التوضيحي للدرس (تأمله جيداً قبل الإجابة):</span>
-                    </h4>
-                    <div class="max-w-xl mx-auto h-64">
-                        <canvas id="lesson-dynamic-chart"></canvas>
-                    </div>
-                `;
-                essayContainer.appendChild(chartCard);
-                setTimeout(() => renderChart(lesson.chartType), 50);
-            }
+            container.innerHTML = rankedChildren.map((child) => {
+                const childMax = calculateChildMaxPoints(child) || MAX_WEEKLY_POINTS;
+                const percentage = Math.round((child.totalPoints / (childMax || 1)) * 100);
+                const theme = CHILD_THEMES[child.originalIndex % CHILD_THEMES.length];
+                const isFirst = child.rankNumber === 1 && child.totalPoints > 0;
+                const isSelected = child.originalIndex === state.activeChildIndex;
 
-            let essayAnsweredCount = 0;
-
-            lesson.essay.forEach((item, qIdx) => {
-                const ansKey = `${state.grade}_${lesson.id}_essay_${qIdx}`;
-                const userAns = state.answers[ansKey];
-                const isSolved = userAns !== undefined;
-                if (isSolved) essayAnsweredCount++;
-
-                const card = document.createElement('div');
-                card.className = "bg-white rounded-3xl p-6 sm:p-8 card-shadow border-2 border-slate-100 space-y-5";
-
-                let choicesHtml = `<div class="space-y-4">`;
-                item.options.forEach((opt, optIdx) => {
-                    let style = "border-slate-200 bg-slate-50 hover:border-amber-500 hover:bg-amber-50/40 text-slate-900";
-                    if (isSolved) {
-                        if (optIdx === item.correct) {
-                            style = "border-emerald-500 bg-emerald-50 text-emerald-950 ring-2 ring-emerald-200";
-                        } else if (optIdx === userAns) {
-                            style = "border-red-400 bg-red-50 text-red-950";
-                        } else {
-                            style = "border-slate-100 bg-slate-50/40 text-slate-400 opacity-75";
-                        }
-                    }
-
-                    choicesHtml += `
-                        <button onclick="answerEssay(${lesson.id}, ${qIdx}, ${optIdx})" ${isSolved ? 'disabled' : ''}
-                            class="option-btn w-full p-4 sm:p-5 rounded-2xl border-2 text-right font-black text-lg sm:text-xl transition flex items-start gap-3.5 ${style}">
-                            <span class="w-9 h-9 rounded-xl bg-amber-500 text-white text-base font-black flex items-center justify-center shrink-0 mt-0.5">${optIdx + 1}</span>
-                            <span class="leading-relaxed">${opt}</span>
-                        </button>
-                    `;
-                });
-                choicesHtml += `</div>`;
-
-                // بطاقة الإجابة المقالية النموذجية الكاملة بخط كبير بولد
-                let modelBoxHtml = "";
-                if (isSolved) {
-                    const letters = ['أ', 'ب', 'ج', 'د'];
-                    const pointsList = item.modelAnswer.map((pt, i) => `
-                        <li class="flex items-start gap-3">
-                            <span class="bg-emerald-600 text-white text-sm sm:text-base w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5 font-black">${letters[i] || '•'}</span>
-                            <span class="font-black text-slate-900 text-lg sm:text-xl leading-relaxed">${pt}</span>
-                        </li>
-                    `).join('');
-
-                    modelBoxHtml = `
-                        <div class="mt-5 bg-gradient-to-l from-emerald-50 to-teal-50 border-2 border-emerald-400 rounded-2xl p-5 sm:p-6 space-y-4">
-                            <div class="flex items-center gap-2.5 text-emerald-900 font-black text-lg sm:text-xl border-b-2 border-emerald-200 pb-2.5">
-                                <i class="fas fa-book-open text-emerald-600 text-2xl"></i>
-                                <span>الإجابة المقالية النموذجية الكاملة (احفظها للاختبار):</span>
-                            </div>
-                            <ul class="space-y-3">
-                                ${pointsList}
-                            </ul>
-                        </div>
-                    `;
+                let rankBadge = `<span class="text-xs font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">${child.rankLabel}</span>`;
+                if (child.rankNumber === 1 && child.totalPoints > 0) {
+                    rankBadge = `<span class="text-xs font-extrabold text-amber-800 bg-amber-100 border border-amber-300 px-2.5 py-1 rounded-full flex items-center gap-1"><i data-lucide="crown" class="w-3.5 h-3.5 text-amber-600"></i> ${child.shortRankLabel}</span>`;
+                } else if (child.rankNumber === 2 && child.totalPoints > 0) {
+                    rankBadge = `<span class="text-xs font-bold text-slate-700 bg-slate-200 px-2.5 py-1 rounded-full">${child.shortRankLabel} 🥈</span>`;
+                } else if (child.rankNumber === 3 && child.totalPoints > 0) {
+                    rankBadge = `<span class="text-xs font-bold text-orange-800 bg-orange-100 px-2.5 py-1 rounded-full">${child.shortRankLabel} 🥉</span>`;
                 }
 
-                card.innerHTML = `
-                    <div class="flex items-start gap-4">
-                        <span class="bg-amber-500 text-white w-10 h-10 rounded-xl flex items-center justify-center font-black text-lg shrink-0 mt-0.5">س${qIdx + 1}</span>
-                        <div class="space-y-1">
-                            <h4 class="font-black text-slate-900 text-xl sm:text-2xl leading-relaxed">${item.q}</h4>
-                            <p class="text-sm sm:text-base text-slate-600 font-extrabold">اختر الإجابة الصحيحة من الخيارات التالية لعرض الإجابة المقالية النموذجية الكاملة:</p>
+                return `
+                    <div onclick="selectChild(${child.originalIndex})" class="bg-white rounded-2xl p-4 border-2 transition-all cursor-pointer hover:shadow-md ${isSelected ? 'border-emerald-500 shadow-sm' : 'border-slate-100'} ${isFirst ? 'bg-gradient-to-b from-amber-50/40 to-white' : ''}">
+                        <div class="flex justify-between items-start mb-3 gap-1">
+                            <div>
+                                <h3 class="font-extrabold text-slate-800 text-base sm:text-lg">${child.name}</h3>
+                                <p class="text-xs text-slate-500 truncate max-w-[140px]">${getChildSurahDisplay(child)}</p>
+                            </div>
+                            ${rankBadge}
+                        </div>
+                        <div class="flex items-baseline justify-between mt-4 mb-1.5">
+                            <div class="flex items-baseline gap-1">
+                                <span class="text-2xl font-black text-slate-800">${child.totalPoints}</span>
+                                <span class="text-xs text-slate-400 font-bold">/ ${childMax} نقطة</span>
+                            </div>
+                            <span class="text-xs font-bold text-emerald-600">${percentage}%</span>
+                        </div>
+                        <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                            <div class="${isFirst ? 'bg-amber-500' : theme.bar} h-full rounded-full transition-all duration-500" style="width: ${percentage}%"></div>
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
+        function renderTabs() {
+            const tabsContainer = document.getElementById('child-tabs');
+            tabsContainer.innerHTML = state.children.map((child, index) => {
+                const isActive = index === state.activeChildIndex;
+                return `
+                    <button onclick="selectChild(${index})" class="flex items-center justify-between sm:justify-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm transition-all cursor-pointer ${isActive ? 'bg-emerald-600 text-white shadow-sm' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'}">
+                        <span>${child.name}</span>
+                        <span class="text-xs px-2 py-0.5 rounded-full ${isActive ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-600'}">${calculateChildTotal(child)}</span>
+                    </button>`;
+            }).join('');
+        }
+
+        function renderTrackerTable() {
+            const child = state.children[state.activeChildIndex];
+            const childMax = calculateChildMaxPoints(child);
+            document.getElementById('table-child-title').textContent = `جدول متابعة: ${child.name}`;
+            document.getElementById('current-surah-display').textContent = getChildSurahDisplay(child);
+            document.getElementById('active-child-score').textContent = calculateChildTotal(child);
+            document.getElementById('active-child-max').textContent = `/ ${childMax}`;
+            const qiyamCount = calculateQiyamCount(child);
+            const qiyamBadge = document.getElementById('qiyam-count-badge');
+            if (qiyamBadge) {
+                const metGoal = qiyamCount >= 3;
+                qiyamBadge.textContent = `${qiyamCount} / 3 مرات`;
+                qiyamBadge.className = `text-sm font-black px-2.5 py-1 rounded-xl ${metGoal ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`;
+            }
+
+            const tbody = document.getElementById('tracker-tbody');
+            const thead = document.getElementById('tracker-thead');
+            if (thead) {
+                const taskHeadersHtml = TASKS.map(task => {
+                    const isFasting = task.id === 'fastMon' || task.id === 'fastThu' || task.mode === 'ramadan_only';
+                    const isQuran = task.id === 'quran' || /تحفيظ|قرآن/i.test(task.label || '');
+                    const isQiyam = task.id === 'qiyam';
+                    const isStudy = task.id === 'study' || task.mode === 'school_days' || task.schoolDaysOnly;
+                    let thBg = '';
+                    let subClass = 'text-slate-300';
+                    let subText = `(${task.points})`;
+                    if (isQuran) { thBg = 'bg-emerald-900/60 min-w-[120px]'; subClass = 'text-emerald-200'; subText = isStudy ? `(${task.points} • أيام الدراسة)` : `(${task.points} نقطة)`; }
+                    else if (isQiyam) { thBg = 'bg-indigo-900/60'; subClass = 'text-indigo-200'; subText = `(${task.points} • ≥3/أسبوع)`; }
+                    else if (isStudy) { thBg = 'bg-sky-900/60'; subClass = 'text-sky-200'; subText = `(${task.points} • أيام الدراسة)`; }
+                    else if (isFasting) { thBg = 'bg-teal-900/60'; subClass = 'text-teal-200'; subText = `(${task.points})`; }
+                    return `<th class="py-3.5 px-1.5 text-center font-bold ${thBg}">${task.label}<span class="block text-[10px] ${subClass} font-normal">${subText}</span></th>`;
+                }).join('');
+                thead.innerHTML = `
+                    <tr class="bg-slate-800 text-white text-xs sm:text-sm">
+                        <th class="py-3.5 px-3 font-bold w-24 sticky right-0 bg-slate-800 z-10">اليوم</th>
+                        ${taskHeadersHtml}
+                        <th class="py-3.5 px-2 text-center font-bold w-20">المجموع</th>
+                    </tr>`;
+            }
+            tbody.innerHTML = DAYS.map((dayName, dayIndex) => {
+                const dayPoints = calculateDayPoints(child, dayIndex);
+                const maxDayPoints = getDayMaxPoints(dayIndex, child);
+                const isPerfectDay = dayPoints === maxDayPoints;
+
+                const cellsHtml = TASKS.map(task => {
+                    const locked = isTaskLockedForDay(task, dayIndex, child);
+                    const isSchoolTask = Boolean(task.schoolDaysOnly || task.mode === 'school_days');
+                    const hifzReason = isHifzTask(task) ? getHifzHolidayReason(dayIndex) : null;
+                    if (locked) {
+                        const reason = child?.taskOverrides?.[task.id] === 'locked'
+                            ? `مقفل لـ ${child.name}`
+                            : (hifzReason || (isSchoolTask ? (getQatarHolidayReason(dayIndex) || 'إجازة') : 'غير متاح في هذا اليوم'));
+                        return `<td class="py-2.5 px-1.5 text-center bg-slate-100/80"><div class="w-9 h-9 rounded-xl mx-auto flex items-center justify-center bg-slate-200/70 text-slate-400" title="${reason}"><i data-lucide="${(isSchoolTask || hifzReason) ? 'palmtree' : 'lock'}" class="w-3.5 h-3.5"></i></div></td>`;
+                    }
+                    const isChecked = child.progress[dayIndex][task.id] === true;
+                    const isFasting = task.id === 'fastMon' || task.id === 'fastThu';
+                    const isQuran = task.id === 'quran';
+                    const isQiyam = task.id === 'qiyam';
+                    const isStudy = task.id === 'study';
+                    const cellBg = isFasting ? 'bg-teal-50/50' : (isQuran ? 'bg-emerald-50/40' : (isQiyam ? 'bg-indigo-50/40' : (isStudy ? 'bg-sky-50/40' : '')));
+                    const activeBtnClass = isFasting ? 'bg-teal-600 border-teal-600' : (isQiyam ? 'bg-indigo-600 border-indigo-600' : (isStudy ? 'bg-sky-600 border-sky-600' : 'bg-emerald-600 border-emerald-600'));
+                    return `
+                        <td class="py-2.5 px-1.5 text-center ${cellBg}">
+                            <button onclick="toggleTask(${dayIndex}, '${task.id}')" class="w-9 h-9 rounded-xl mx-auto flex items-center justify-center transition-all transform active:scale-90 cursor-pointer border-2 ${isChecked ? `${activeBtnClass} text-white shadow-sm` : 'bg-rose-50 border-rose-200 text-rose-500 hover:bg-rose-100 hover:border-rose-300'}">
+                                <i data-lucide="${isChecked ? 'check' : 'x'}" class="w-4 h-4 stroke-[3]"></i>
+                            </button>
+                        </td>`;
+                }).join('');
+
+                return `
+                    <tr class="hover:bg-slate-50/80 transition-colors ${isPerfectDay ? 'bg-emerald-50/20' : ''}">
+                        <td class="py-3 px-3 font-bold text-slate-700 sticky right-0 bg-white z-10 border-l border-slate-100">
+                            <div class="flex items-center gap-1.5"><span>${dayName}</span>${isPerfectDay ? '<span class="text-xs">🌟</span>' : ''}</div>
+                        </td>
+                        ${cellsHtml}
+                        <td class="py-3 px-2 text-center">
+                            <span class="inline-flex items-center justify-center font-extrabold text-xs px-2 py-1 rounded-lg whitespace-nowrap ${isPerfectDay ? 'bg-emerald-100 text-emerald-800' : (dayPoints > 0 ? 'bg-slate-100 text-slate-700' : 'text-slate-400')}">${dayPoints} / ${maxDayPoints}</span>
+                        </td>
+                    </tr>`;
+            }).join('');
+        }
+
+        function renderAll() {
+            recomputeMaxWeeklyPoints();
+            updateHeaderWeekLabel();
+            renderLeaderboard();
+            renderTabs();
+            renderTrackerTable();
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                window.lucide.createIcons();
+            }
+        }
+
+        function showWinnerModal() {
+            const ranked = getRankedChildrenWithTies();
+            const topRatio = ranked[0].ratio;
+            const highlightBox = document.getElementById('winner-highlight-box');
+            const rankingList = document.getElementById('modal-ranking-list');
+
+            if (ranked[0].totalPoints === 0) {
+                highlightBox.innerHTML = `<p class="text-slate-600 font-bold">لم يتم تسجيل أي نقاط حتى الآن!</p><p class="text-xs text-slate-500 mt-1">ابدأ بتسجيل الصلوات ومراجعة القرآن للأبناء لتظهر النتائج هنا.</p>`;
+            } else {
+                const winners = ranked.filter(c => Math.abs(c.ratio - topRatio) <= 1e-9);
+                const winnerNames = winners.map(w => w.name).join(' و ');
+                const topPct = Math.round(topRatio * 100);
+                highlightBox.innerHTML = `
+                    <p class="text-sm font-bold text-amber-800 mb-1">${winners.length > 1 ? 'أبطال الأسبوع (تعادل عادل في النسبة!)' : 'بطل الأسبوع الحاصل على أعلى نسبة إنجاز'}</p>
+                    <h4 class="text-2xl sm:text-3xl font-black text-slate-900 my-1">${winnerNames}</h4>
+                    <div class="inline-flex items-center gap-1.5 bg-amber-500 text-white font-extrabold px-4 py-1.5 rounded-full text-sm mt-2 shadow-sm">
+                        <i data-lucide="award" class="w-4 h-4"></i>
+                        <span>بنسبة ${topPct}% (مثال: ${winners[0].totalPoints} من ${winners[0].maxPoints} نقطة)</span>
+                    </div>
+                `;
+            }
+
+            rankingList.innerHTML = ranked.map((child) => {
+                const medal = child.rankNumber === 1 && child.totalPoints > 0 ? '🥇' : (child.rankNumber === 2 && child.totalPoints > 0 ? '🥈' : (child.rankNumber === 3 && child.totalPoints > 0 ? '🥉' : '•'));
+                return `
+                    <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-2xl px-4 py-2.5 text-sm">
+                        <div class="flex items-center gap-2">
+                            <span class="text-base">${medal}</span>
+                            <div>
+                                <div class="font-extrabold text-slate-800">${child.name}</div>
+                                <div class="text-[11px] text-slate-500">${child.rankLabel} • ${child.percentage}%</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="font-black text-emerald-700">${child.totalPoints} / ${child.maxPoints}</span>
+                            <button type="button" onclick="openCertificateModal(${child.originalIndex})" class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-xs cursor-pointer">
+                                شهادة تقدير
+                            </button>
                         </div>
                     </div>
-                    ${choicesHtml}
-                    ${modelBoxHtml}
                 `;
-                essayContainer.appendChild(card);
+            }).join('');
+
+            openModal('winner-modal');
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                window.lucide.createIcons();
+            }
+            if (ranked[0].totalPoints > 0 && typeof confetti === 'function') {
+                confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+            }
+        }
+
+        function getParentSignature() {
+            const sig = (state.parentSignature || '').trim();
+            return sig || 'ولي الأمر';
+        }
+
+        function syncParentSignatureUI() {
+            const sig = getParentSignature();
+            const inputEl = document.getElementById('cert-parent-signature-input');
+            const printEl = document.getElementById('cert-parent-signature-print');
+            if (inputEl && document.activeElement !== inputEl) {
+                inputEl.value = state.parentSignature ?? sig;
+            }
+            if (printEl) {
+                printEl.textContent = sig;
+            }
+        }
+
+        function updateParentSignature(value) {
+            state.parentSignature = value;
+            saveState();
+            const printEl = document.getElementById('cert-parent-signature-print');
+            if (printEl) {
+                printEl.textContent = getParentSignature();
+            }
+        }
+
+        function openCertificateModal(originalIndex) {
+            const ranked = getRankedChildrenWithTies();
+            const child = ranked.find(c => c.originalIndex === originalIndex);
+            if (!child) return;
+            document.getElementById('cert-child-name').textContent = child.name;
+            document.getElementById('cert-rank-label').textContent = child.rankLabel;
+            document.getElementById('cert-score').textContent = child.totalPoints;
+            document.getElementById('cert-max-score').textContent = child.maxPoints;
+            document.getElementById('cert-surah').textContent = getChildSurahDisplay(child);
+            document.getElementById('cert-date').textContent = getWeekRangeLabel(state.weekStartDate);
+            syncParentSignatureUI();
+            openModal('certificate-modal');
+            lucide.createIcons();
+        }
+        function openResetModal() {
+            const currentStart = new Date(`${state.weekStartDate || '2026-12-19'}T00:00:00`);
+            const nextStart = new Date(currentStart);
+            nextStart.setDate(currentStart.getDate() + 7);
+            const inputEl = document.getElementById('next-week-label-input');
+            if (inputEl) inputEl.value = getWeekRangeLabel(nextStart.toISOString().slice(0, 10));
+            openModal('reset-modal');
+        }
+
+        function confirmResetWeek() {
+            const currentLabel = getWeekRangeLabel(state.weekStartDate);
+            const rankedSnapshot = getRankedChildrenWithTies().map(c => ({
+                name: c.name,
+                surah: getChildSurahDisplay(c),
+                totalPoints: c.totalPoints,
+                rankLabel: c.rankLabel
+            }));
+
+            state.archive.unshift({
+                id: Date.now(),
+                label: currentLabel,
+                savedAt: new Date().toLocaleDateString('ar-EG'),
+                maxPoints: MAX_WEEKLY_POINTS,
+                results: rankedSnapshot
             });
 
-            document.getElementById('essay-counter').textContent = `${essayAnsweredCount} / ${lesson.essay.length}`;
+            const currentStart = new Date(`${state.weekStartDate || '2026-12-19'}T00:00:00`);
+            currentStart.setDate(currentStart.getDate() + 7);
+            state.weekStartDate = currentStart.toISOString().slice(0, 10);
+
+            state.children.forEach(c => { c.progress = createEmptyWeek(); });
+            saveState();
+            closeModal('reset-modal');
+            renderAll();
+            showToast(`تمت أرشفة (${currentLabel}) وبدء الأسبوع الجديد`);
         }
 
-        // معالجة إجابة السؤال الموضوعي
-        function answerObjective(lessonId, qIdx, optIdx) {
-            const ansKey = `${state.grade}_${lessonId}_obj_${qIdx}`;
-            if (state.answers[ansKey] !== undefined) return;
-
-            state.answers[ansKey] = optIdx;
-            const lessons = getCurrentLessons();
-            const lesson = lessons.find(l => l.id === lessonId);
-            if (optIdx === lesson.objective[qIdx].correct) {
-                state.points += 10;
-            }
-            initLessonsTabs();
-            renderLesson();
-            updateStatsUI();
-            saveProgress();
-        }
-
-        // معالجة إجابة السؤال المقالي
-        function answerEssay(lessonId, qIdx, optIdx) {
-            const ansKey = `${state.grade}_${lessonId}_essay_${qIdx}`;
-            if (state.answers[ansKey] !== undefined) return;
-
-            state.answers[ansKey] = optIdx;
-            const lessons = getCurrentLessons();
-            const lesson = lessons.find(l => l.id === lessonId);
-            if (optIdx === lesson.essay[qIdx].correct) {
-                state.points += 15;
-            }
-            initLessonsTabs();
-            renderLesson();
-            updateStatsUI();
-            saveProgress();
-        }
-
-        // تحديث عداد النقاط ونسبة الإنجاز والمستوى
-        function updateStatsUI() {
-            const lessons = getCurrentLessons();
-            let totalQuestions = 0;
-            let answeredQuestions = 0;
-
-            lessons.forEach(l => {
-                totalQuestions += l.objective.length + l.essay.length;
-                l.objective.forEach((_, idx) => {
-                    if (state.answers[`${state.grade}_${l.id}_obj_${idx}`] !== undefined) answeredQuestions++;
-                });
-                l.essay.forEach((_, idx) => {
-                    if (state.answers[`${state.grade}_${l.id}_essay_${idx}`] !== undefined) answeredQuestions++;
-                });
-            });
-
-            const percent = totalQuestions > 0 ? Math.round((answeredQuestions / totalQuestions) * 100) : 0;
-
-            document.getElementById('student-points').textContent = state.points;
-            document.getElementById('student-progress-text').textContent = `${percent}%`;
-
-            // تحديث اللقب التشجيعي
-            const rankEl = document.getElementById('display-student-rank');
-            if (state.points >= 500) {
-                rankEl.innerHTML = `<i class="fas fa-crown text-amber-500"></i> المستوى: سفير الدراسات الاجتماعية الذهبي`;
-            } else if (state.points >= 250) {
-                rankEl.innerHTML = `<i class="fas fa-star text-amber-500"></i> المستوى: باحث متميز`;
-            } else if (state.points >= 100) {
-                rankEl.innerHTML = `<i class="fas fa-award text-amber-500"></i> المستوى: مجتهد متألق`;
+        function openArchiveModal() {
+            const listEl = document.getElementById('archive-list');
+            if (!state.archive || state.archive.length === 0) {
+                listEl.innerHTML = `<div class="text-center py-8 text-slate-500 text-sm">لا توجد أسابيع محفوظة في الأرشيف بعد. عند الضغط على "أسبوع جديد" سيتم حفظ الأسبوع الحالي هنا تلقائياً.</div>`;
             } else {
-                rankEl.innerHTML = `<i class="fas fa-medal text-amber-500"></i> المستوى: مستكشف مبتدئ`;
+                listEl.innerHTML = state.archive.map(week => `
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/70 pb-2">
+                            <strong class="text-emerald-900 text-sm sm:text-base">${week.label}</strong>
+                            <span class="text-xs text-slate-400">أُرشف بتاريخ ${week.savedAt}</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            ${week.results.map(r => `
+                                <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-slate-100 text-xs sm:text-sm">
+                                    <div>
+                                        <span class="font-bold text-slate-800">${r.name}</span>
+                                        <span class="text-xs text-emerald-700 mr-1">(${r.rankLabel})</span>
+                                    </div>
+                                    <span class="font-black text-emerald-700">${r.totalPoints} / ${week.maxPoints}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `).join('');
+            }
+            openModal('archive-modal');
+            lucide.createIcons();
+        }
+
+        function handleChildSurahSelect(index, value) {
+            tempSettingsChildren[index].surah = value;
+            if (value !== 'أخرى') tempSettingsChildren[index].surahCustom = '';
+            renderSettingsInputs();
+        }
+        function renderSettingsInputs() {
+            const container = document.getElementById('settings-inputs-container');
+            container.innerHTML = tempSettingsChildren.map((child, index) => {
+                const isKnownOption = QURAN_OPTIONS.includes(child.surah);
+                const selectedVal = isKnownOption ? child.surah : 'أخرى';
+                const customVal = isKnownOption ? (child.surahCustom || '') : (child.surah || '');
+                const optionsHtml = QURAN_OPTIONS.map(opt =>
+                    `<option value="${opt}" ${selectedVal === opt ? 'selected' : ''}>${opt}</option>`
+                ).join('');
+
+                return `
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3 relative">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2 text-sm font-bold text-emerald-800">
+                            <span class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs">${index + 1}</span>
+                            <span>بيانات الابن/الابنة</span>
+                        </div>
+                        ${tempSettingsChildren.length > 1 ? `
+                            <button type="button" onclick="removeChildInputRow(${index})" class="text-rose-500 hover:text-rose-700 text-xs font-bold flex items-center gap-1 cursor-pointer">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i> حذف
+                            </button>
+                        ` : ''}
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">الاسم</label>
+                            <input type="text" value="${child.name}" oninput="tempSettingsChildren[${index}].name = this.value" required
+                                   class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-sm font-medium">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">المقرر اليومي لمراجعة القرآن</label>
+                            <select onchange="handleChildSurahSelect(${index}, this.value)"
+                                    class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-sm font-medium cursor-pointer">
+                                ${optionsHtml}
+                            </select>
+                        </div>
+                    </div>
+                    ${selectedVal === 'أخرى' ? `
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">اكتب المقرر المخصص</label>
+                            <input type="text" value="${customVal}" oninput="tempSettingsChildren[${index}].surahCustom = this.value" placeholder="مثال: سورة الملك + جزء عم"
+                                   class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-sm font-medium">
+                        </div>
+                    ` : ''}
+                </div>`;
+            }).join('');
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                window.lucide.createIcons();
+            }
+        }
+        function openSettingsModal() {
+            tempSettingsChildren = state.children.map(c => ({
+                ...c,
+                taskOverrides: { ...(c.taskOverrides || {}) }
+            }));
+            const sigInput = document.getElementById('settings-parent-signature');
+            if (sigInput) sigInput.value = state.parentSignature || '';
+            renderSettingsInputs();
+            openModal('settings-modal');
+        }
+        function addChildInputRow() { tempSettingsChildren.push({ id: Date.now(), name: `الابن رقم ${tempSettingsChildren.length + 1}`, surah: 'ربع جزء', surahCustom: '', taskOverrides: {}, progress: createEmptyWeek() }); renderSettingsInputs(); }
+        function removeChildInputRow(index) { if (tempSettingsChildren.length > 1) { tempSettingsChildren.splice(index, 1); renderSettingsInputs(); } }
+        function saveSettings(event) {
+            event.preventDefault();
+            const sigInput = document.getElementById('settings-parent-signature');
+            if (sigInput) {
+                const trimmedSig = sigInput.value.trim();
+                state.parentSignature = trimmedSig || 'ولي الأمر';
+            }
+            state.children = tempSettingsChildren.map((c, idx) => ({
+                ...c,
+                name: c.name.trim() || 'ابن/ابنة',
+                surah: c.surah || 'ربع جزء',
+                surahCustom: c.surah === 'أخرى' ? (c.surahCustom || '').trim() : '',
+                taskOverrides: { ...(state.children[idx]?.taskOverrides || {}), ...(c.taskOverrides || {}) }
+            }));
+            if (state.activeChildIndex >= state.children.length) state.activeChildIndex = 0;
+            saveState(); syncParentSignatureUI(); closeModal('settings-modal'); renderAll(); showToast('تم تحديث البيانات وحفظها تلقائياً');
+        }
+
+        function syncTasksToState() {
+            state.customTasks = TASKS.map(t => ({ ...t }));
+            saveState();
+            renderAll();
+        }
+
+        function openTasksManagerModal() {
+            const selectEl = document.getElementById('tasks-manager-child-select');
+            if (selectEl) {
+                selectEl.innerHTML = state.children.map((child, idx) =>
+                    `<option value="${idx}" ${idx === state.activeChildIndex ? 'selected' : ''}>${child.name}</option>`
+                ).join('');
+            }
+            renderTasksManagerList();
+            openModal('tasks-manager-modal');
+        }
+
+        function renderTasksManagerList() {
+            const listEl = document.getElementById('tasks-manager-list');
+            if (!listEl) return;
+            const selectEl = document.getElementById('tasks-manager-child-select');
+            const childIndex = selectEl ? Math.max(0, Math.min(state.children.length - 1, parseInt(selectEl.value, 10) || 0)) : state.activeChildIndex;
+            const child = state.children[childIndex];
+            if (child && !child.taskOverrides) child.taskOverrides = {};
+
+            listEl.innerHTML = TASKS.map((task, idx) => {
+                const childOverride = child?.taskOverrides?.[task.id] || 'auto';
+                const dayButtonsHtml = DAYS.map((dayName, dIdx) => {
+                    const cDay = child?.dayTaskOverrides?.[task.id]?.[dIdx];
+                    const gDay = task.dayOverrides?.[dIdx];
+                    const effective = cDay || gDay || 'auto';
+                    const isChildSpecific = Boolean(cDay);
+                    const badgeClass = effective === 'unlocked'
+                        ? 'bg-emerald-600 text-white border-emerald-600'
+                        : effective === 'locked'
+                            ? 'bg-rose-600 text-white border-rose-600'
+                            : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-100';
+                    const ringClass = isChildSpecific ? 'ring-2 ring-amber-400' : '';
+                    const statusText = effective === 'unlocked' ? 'مفتوح' : effective === 'locked' ? 'مقفل' : 'تلقائي';
+                    return `
+                        <button type="button"
+                                onclick="cycleDayTaskOverride(${childIndex}, ${idx}, ${dIdx})"
+                                title="${dayName}: ${statusText}${isChildSpecific ? ' (مخصص للطفل)' : ''} — اضغط للتبديل"
+                                class="px-2 py-1 rounded-lg border text-[11px] font-bold cursor-pointer transition-all ${badgeClass} ${ringClass}">
+                            ${dayName.replace('الإثنين', 'إثنين').replace('الأربعاء', 'أربعاء')}
+                        </button>
+                    `;
+                }).join('');
+
+                return `
+                <div class="flex flex-col gap-2.5 bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-2.5 min-w-[160px]">
+                            <span class="text-xs font-black px-2 py-1 rounded-lg bg-emerald-100 text-emerald-800">${idx + 1}</span>
+                            <div>
+                                <div class="font-bold text-slate-800 text-sm">${task.label}</div>
+                                <div class="text-[11px] text-slate-500">${task.isCustom ? 'عمل مضاف' : 'عمل أساسي'}</div>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <label class="text-xs text-slate-600 font-bold">نقاط:</label>
+                            <input type="number" min="1" max="10" value="${task.points}" onchange="updateTaskPoints(${idx}, this.value)"
+                                   class="w-16 px-2 py-1.5 rounded-xl border border-slate-300 bg-white text-center text-sm font-bold outline-none">
+                            <select onchange="updateTaskMode(${idx}, this.value)"
+                                    title="الوضع العام"
+                                    class="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold outline-none cursor-pointer">
+                                <option value="all_days" ${task.mode === 'all_days' && !task.manualLocked ? 'selected' : ''}>مفتوح كل الأيام</option>
+                                <option value="school_days" ${task.mode === 'school_days' && !task.manualLocked ? 'selected' : ''}>أيام الدراسة فقط</option>
+                                <option value="weekdays_or_ramadan" ${task.mode === 'weekdays_or_ramadan' && !task.manualLocked ? 'selected' : ''}>أيام محددة/رمضان</option>
+                                <option value="ramadan_only" ${task.mode === 'ramadan_only' && !task.manualLocked ? 'selected' : ''}>رمضان فقط</option>
+                                <option value="locked" ${task.mode === 'locked' || task.manualLocked ? 'selected' : ''}>مقفل حالياً</option>
+                            </select>
+                            <select onchange="updateChildTaskOverride(${childIndex}, '${task.id}', this.value)"
+                                    title="تخصيص لهذا الطفل"
+                                    class="px-2.5 py-1.5 rounded-xl border border-emerald-300 bg-emerald-50/70 text-emerald-900 text-xs font-bold outline-none cursor-pointer">
+                                <option value="auto" ${childOverride === 'auto' ? 'selected' : ''}>حسب الوضع العام</option>
+                                <option value="unlocked" ${childOverride === 'unlocked' ? 'selected' : ''}>مفتوح لهذا الطفل</option>
+                                <option value="locked" ${childOverride === 'locked' ? 'selected' : ''}>مقفل لهذا الطفل</option>
+                            </select>
+                            <button type="button" onclick="editTaskRow(${idx})" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-2.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1" title="تعديل اسم ونقاط العمل">
+                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                <span>تعديل</span>
+                            </button>
+                            <button type="button" onclick="deleteTaskRow(${idx})" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-2.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1" title="حذف العمل">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                <span>حذف</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/70">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="text-[11px] font-bold text-slate-500 ml-1">فتح/قفل يوم محدد (${child?.name || 'الطفل'}):</span>
+                            ${dayButtonsHtml}
+                        </div>
+                        <button type="button" onclick="resetTaskDayOverrides(${childIndex}, ${idx})" class="text-[11px] font-bold text-slate-500 hover:text-slate-800 underline cursor-pointer">
+                            إعادة أيام هذا العمل للتلقائي
+                        </button>
+                    </div>
+                </div>
+            `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function cycleDayTaskOverride(childIndex, taskIndex, dayIndex) {
+            const task = TASKS[taskIndex];
+            const child = state.children[childIndex];
+            if (!task || !child) return;
+
+            if (!child.dayTaskOverrides) child.dayTaskOverrides = {};
+            if (!child.dayTaskOverrides[task.id]) child.dayTaskOverrides[task.id] = {};
+
+            const current = child.dayTaskOverrides[task.id][dayIndex] || 'auto';
+            const next = current === 'auto' ? 'unlocked' : current === 'unlocked' ? 'locked' : 'auto';
+
+            if (next === 'auto') {
+                delete child.dayTaskOverrides[task.id][dayIndex];
+                if (Object.keys(child.dayTaskOverrides[task.id]).length === 0) {
+                    delete child.dayTaskOverrides[task.id];
+                }
+            } else {
+                child.dayTaskOverrides[task.id][dayIndex] = next;
+            }
+
+            saveState();
+            renderAll();
+            renderTasksManagerList();
+            const statusLabel = next === 'unlocked' ? 'مفتوح' : next === 'locked' ? 'مقفل' : 'تلقائي';
+            showToast(`${task.label} يوم ${DAYS[dayIndex]} لـ ${child.name}: ${statusLabel}`);
+        }
+
+        function resetTaskDayOverrides(childIndex, taskIndex) {
+            const task = TASKS[taskIndex];
+            const child = state.children[childIndex];
+            if (!task || !child) return;
+
+            if (task.dayOverrides) delete task.dayOverrides;
+            if (child.dayTaskOverrides && child.dayTaskOverrides[task.id]) {
+                delete child.dayTaskOverrides[task.id];
+            }
+
+            syncTasksToState();
+            renderTasksManagerList();
+            showToast(`تمت إعادة أيام "${task.label}" للوضع التلقائي`);
+        }
+
+        function editTaskRow(index) {
+            const task = TASKS[index];
+            if (!task) return;
+            const listEl = document.getElementById('tasks-manager-list');
+            if (!listEl) return;
+
+            const existingEditor = document.getElementById(`edit-task-box-${index}`);
+            if (existingEditor) {
+                existingEditor.remove();
+                return;
+            }
+            const rows = listEl.querySelectorAll(':scope > div');
+            const targetRow = rows[index];
+            if (!targetRow) return;
+
+            const editor = document.createElement('div');
+            editor.id = `edit-task-box-${index}`;
+            editor.className = 'bg-amber-50/80 border border-amber-300 rounded-2xl p-3 flex flex-wrap items-center gap-2 mt-1';
+            editor.innerHTML = `
+                <input id="edit-task-label-${index}" type="text" value="${task.label.replace(/"/g, '&quot;')}"
+                       class="flex-1 min-w-[160px] px-3 py-1.5 rounded-xl border border-amber-300 bg-white text-sm font-bold outline-none">
+                <input id="edit-task-points-${index}" type="number" min="1" max="10" value="${task.points}"
+                       class="w-20 px-2 py-1.5 rounded-xl border border-amber-300 bg-white text-center text-sm font-bold outline-none">
+                <button type="button" onclick="saveTaskEdit(${index})" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">حفظ</button>
+                <button type="button" onclick="renderTasksManagerList()" class="px-3 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold cursor-pointer">إلغاء</button>
+            `;
+            targetRow.insertAdjacentElement('afterend', editor);
+        }
+
+        function saveTaskEdit(index) {
+            const task = TASKS[index];
+            if (!task) return;
+            const labelEl = document.getElementById(`edit-task-label-${index}`);
+            const pointsEl = document.getElementById(`edit-task-points-${index}`);
+            const newLabel = (labelEl?.value || '').trim();
+            const newPoints = Math.max(1, Math.min(10, parseInt(pointsEl?.value, 10) || task.points));
+            if (newLabel) task.label = newLabel;
+            task.points = newPoints;
+            syncTasksToState();
+            renderTasksManagerList();
+            showToast(`تم تعديل "${task.label}"`);
+        }
+
+        function deleteTaskRow(index) {
+            const task = TASKS[index];
+            if (!task) return;
+            if (TASKS.length <= 1) {
+                showToast('يجب الإبقاء على عمل واحد على الأقل');
+                return;
+            }
+            TASKS.splice(index, 1);
+            syncTasksToState();
+            renderTasksManagerList();
+            showToast(`تم حذف "${task.label}"`);
+        }
+
+        function updateChildTaskOverride(childIndex, taskId, overrideValue) {
+            const child = state.children[childIndex];
+            if (!child) return;
+            if (!child.taskOverrides) child.taskOverrides = {};
+            if (overrideValue === 'auto') {
+                delete child.taskOverrides[taskId];
+            } else {
+                child.taskOverrides[taskId] = overrideValue;
+            }
+            saveState();
+            renderAll();
+            renderTasksManagerList();
+            showToast(`تم تحديث حالة العمل لـ ${child.name}`);
+        }
+
+        function addCustomTask(event) {
+            event.preventDefault();
+            const labelEl = document.getElementById('new-task-label');
+            const pointsEl = document.getElementById('new-task-points');
+            const modeEl = document.getElementById('new-task-mode');
+            const label = (labelEl.value || '').trim();
+            const points = Math.max(1, Math.min(10, parseInt(pointsEl.value, 10) || 1));
+            const mode = modeEl.value || 'all_days';
+            if (!label) return;
+
+            const id = `custom_${Date.now()}`;
+            TASKS.push({
+                id,
+                label,
+                points,
+                mode,
+                manualLocked: mode === 'locked',
+                schoolDaysOnly: mode === 'school_days',
+                ramadanAllDays: mode === 'ramadan_only',
+                isCustom: true
+            });
+
+            state.children.forEach(child => {
+                DAYS.forEach((_, dayIndex) => {
+                    if (!child.progress[dayIndex]) child.progress[dayIndex] = {};
+                    child.progress[dayIndex][id] = false;
+                });
+            });
+
+            labelEl.value = '';
+            pointsEl.value = '1';
+            syncTasksToState();
+            renderTasksManagerList();
+            showToast(`تمت إضافة "${label}"`);
+        }
+
+        function updateTaskPoints(index, value) {
+            const pts = Math.max(1, Math.min(10, parseInt(value, 10) || 1));
+            TASKS[index].points = pts;
+            syncTasksToState();
+        }
+
+        function updateTaskMode(index, mode) {
+            const task = TASKS[index];
+            task.mode = mode;
+            task.manualLocked = mode === 'locked';
+            task.schoolDaysOnly = mode === 'school_days';
+            task.ramadanAllDays = mode === 'ramadan_only' || Boolean(task.allowedDays);
+            if (mode !== 'locked' && mode !== 'school_days' && mode !== 'ramadan_only') {
+                task.schoolDaysOnly = false;
+            }
+            syncTasksToState();
+            renderTasksManagerList();
+        }
+
+        function deleteCustomTask(index) {
+            const task = TASKS[index];
+            if (!task || !task.isCustom) return;
+            TASKS.splice(index, 1);
+            syncTasksToState();
+            renderTasksManagerList();
+            showToast(`تم حذف "${task.label}"`);
+        }
+
+        function resetTasksToDefault() {
+            TASKS = DEFAULT_TASKS.map(t => ({ ...t }));
+            state.customTasks = null;
+            saveState();
+            renderAll();
+            renderTasksManagerList();
+            showToast('تمت استعادة الأعمال الافتراضية');
+        }
+
+        function openModal(id) { const m = document.getElementById(id); if (m) { m.classList.remove('hidden'); m.classList.add('flex'); } }
+        function closeModal(id) { const m = document.getElementById(id); if (m) { m.classList.add('hidden'); m.classList.remove('flex'); } }
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            const label = document.getElementById('toast-message');
+            if (!t || !label) return;
+            label.textContent = msg;
+            t.classList.remove('translate-y-24', 'opacity-0');
+            setTimeout(() => t.classList.add('translate-y-24', 'opacity-0'), 3000);
+        }
+
+        function initApp() {
+            try {
+                if (!state.children[state.activeChildIndex]) {
+                    state.activeChildIndex = 0;
+                }
+                renderAll();
+            } catch (err) {
+                console.error('خطأ أثناء تشغيل المنصة:', err);
+                showToast('حدث خطأ بسيط أثناء التحميل، تم تأمين الصفحة');
             }
         }
 
-        // رسم الأشكال البيانية الخاصة بالخامس والسادس
-        function renderChart(type) {
-            const ctx = document.getElementById('lesson-dynamic-chart');
-            if (!ctx) return;
-            if (activeChartInstance) activeChartInstance.destroy();
-
-            if (type === 'g5_barPopulation') {
-                activeChartInstance = new Chart(ctx, {
-                    type: 'bar',
-                    data: {
-                        labels: ['1980م', '1990م', '2000م', '2010م', '2017م', '2019م'],
-                        datasets: [{
-                            label: 'سكان شبه الجزيرة العربية (بالمليون نسمة)',
-                            data: [22, 35, 46.9, 67.8, 80, 86.8],
-                            backgroundColor: '#8A1538',
-                            borderRadius: 8
-                        }]
-                    },
-                    options: { responsive: true, maintainAspectRatio: false }
-                });
-            } else if (type === 'g5_pieAge') {
-                activeChartInstance = new Chart(ctx, {
-                    type: 'doughnut',
-                    data: {
-                        labels: ['الشباب (15 - 65 سنة)', 'صغار السن (أقل من 15)', 'كبار السن (أكبر من 65)'],
-                        datasets: [{
-                            data: [75.1, 22.7, 2.2],
-                            backgroundColor: ['#EA580C', '#2563EB', '#64748B']
-                        }]
-                    },
-                    options: { responsive: true, maintainAspectRatio: false }
-                });
-            } else if (type === 'g6_barPopulation') {
-                activeChartInstance = new Chart(ctx, {
-                    type: 'bar',
-                    data: {
-                        labels: ['2000م', '2005م', '2010م', '2016م', '2019م'],
-                        datasets: [{
-                            label: 'سكان الوطن العربي (بالمليون نسمة)',
-                            data: [278.2, 310, 354, 404.7, 430.5],
-                            backgroundColor: '#0F766E',
-                            borderRadius: 8
-                        }]
-                    },
-                    options: { responsive: true, maintainAspectRatio: false }
-                });
-            } else if (type === 'g6_pieAge') {
-                activeChartInstance = new Chart(ctx, {
-                    type: 'doughnut',
-                    data: {
-                        labels: ['الشباب (15 - 65 سنة)', 'صغار السن (أقل من 15)', 'كبار السن (أكبر من 65)'],
-                        datasets: [{
-                            data: [62.74, 32.5, 4.76],
-                            backgroundColor: ['#B91C1C', '#1D4ED8', '#65A30D']
-                        }]
-                    },
-                    options: { responsive: true, maintainAspectRatio: false }
-                });
-            }
-        }
-
-        // فتح نافذة الشهادة الأفقية
-        function openCertificateModal() {
-            document.getElementById('cert-student-name').textContent = state.studentName || "طالب مدرسة الوجبة";
-            document.getElementById('cert-student-class').textContent = state.studentClass;
-            document.getElementById('cert-student-points').textContent = state.points;
-
-            const today = new Date();
-            document.getElementById('cert-date').textContent = today.toLocaleDateString('ar-QA', { year: 'numeric', month: 'long', day: 'numeric' });
-
-            document.getElementById('certificate-modal').classList.remove('hidden');
-
-            if (typeof confetti === 'function') {
-                confetti({ particleCount: 90, spread: 75, origin: { y: 0.6 } });
-            }
-        }
-
-        function closeCertificateModal() {
-            document.getElementById('certificate-modal').classList.add('hidden');
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
         }
     </script>
 </body>
